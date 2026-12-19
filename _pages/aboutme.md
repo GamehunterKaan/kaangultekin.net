@@ -35,9 +35,10 @@ Türkiye.
 - **Oct 2022.** Wrote the AutoPWN Suite entry in PenTest Magazine's [Open-Source Pentesting Toolkit](https://legacy.pentestmag.com/download/pentest-open-source-pentesting-toolkit/) issue.
 - **2022.** Listed in [Discord's Security Hall of Fame](https://web.archive.org/web/20221107033704/https://discord.com/security) for a vulnerability I reported to them privately.
 - **Jun 2023.** [CompanyEnum]({{ '/projects/company-enum/' | relative_url }}), an OSINT sweep that turns a company name into a report.
-- **May 2026.** A [bus app]({{ '/projects/canakkale-hat-sefer/' | relative_url }}) for my city, and [Pulsemap]({{ '/projects/pulsemap/' | relative_url }}), a packet capture you can watch.
+- **May 2026.** A [bus app]({{ '/projects/canakkale-hat-sefer/' | relative_url }}) for my city, and [PulseMap]({{ '/projects/pulsemap/' | relative_url }}), a packet capture you can watch.
 - **Aug 2026.** [FundHunter]({{ '/projects/fundhunter/' | relative_url }}): every Turkish investment fund and what it actually holds.
 - **Oct 2026.** AutoPWN Suite 2.5 to 2.9: nine releases in a month, a public security review and the OpenSSF Gold badge.
+- **Dec 2026.** [PulseMap]({{ '/projects/pulsemap/' | relative_url }}) 1.0, a native Windows app for the first look at a packet capture.
 - **Now.** Founding engineer at [SolonGate](https://solongate.com/), building guardrails that check an AI agent's tool calls before they run.
 
 ## Certifications

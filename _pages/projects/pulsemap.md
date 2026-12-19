@@ -1,381 +1,338 @@
 ---
-title: Pulsemap
+title: PulseMap
 layout: project
 permalink: /projects/pulsemap/
 use_mermaid: true
 order: 4
 card_description: >
-  Load a packet capture or sniff a live interface and watch the traffic move
-  across a graph. It flags port scans and floods as they happen, rebuilds TCP
-  streams and pulls files out of HTTP.
+  Open a packet capture and see who talks to whom, when, how much, and what
+  stands out. A native Windows app that looks for 46 kinds of finding, from
+  scans and floods to beaconing, and hands the packets you pick to Wireshark.
 header:
-  overlay_image: /assets/images/pulsemap-default.webp
+  overlay_image: /assets/images/pulsemap-graph.webp
   actions:
     - label: "<i class='fab fa-github'></i> Source on GitHub"
-      url: "https://github.com/GamehunterKaan/pulsemap/"
+      url: "https://github.com/GamehunterKaan/PulseMap/"
+    - label: "<i class='fas fa-download'></i> Download v1.0"
+      url: "https://github.com/GamehunterKaan/PulseMap/releases/tag/v1.0.0"
 excerpt: >
-  A packet capture you can watch: every packet becomes a dot travelling between the hosts it connects, so the busy flows, the scanners and the odd one out are visible at a glance.
+  A packet capture you can watch: endpoints as rings, conversations as edges with pulses moving along them, and whatever stands out ringed in red. A native Windows app for the first look at a capture.
 ---
+
+Version 1.0 came out on 19 December 2026, for Windows 10 22H2 and Windows 11
+on x64 and arm64. It's open source under the MIT licence.
 
 ## What it's for
 
 Wireshark is the right tool for reading a capture packet by packet. It's a
 poor one for seeing the shape of it: which hosts talk the most, which one
-suddenly touches forty ports, when the burst started. Pulsemap is for that
-first look.
+suddenly touches forty ports, when the burst started. PulseMap is for that
+first look, and when you've found the part that matters, it hands those
+packets to Wireshark.
 
-Every packet becomes a dot travelling along an edge between two hosts on a
-live graph. Busy connections get thicker, and a host that trips one of the
-anomaly rules pulses red. You can scrub through a capture like a video, open
-any TCP stream, export a filtered slice as a new `.pcap`, and put every
-external IP on a world map, all in one browser tab.
+It reads pcap and pcapng files, works offline, needs nothing else installed
+and has no network listener. I made it for network engineers, security
+analysts and anyone learning to read traffic.
 
-It's Flask and Socket.IO on the server, Scapy for parsing and sniffing, and
-D3.js v7 in the browser. It replays `.pcap` and `.pcapng` files and can also
-capture live from a network interface.
+## A first look at a capture
 
-![Pulsemap default view](/assets/images/pulsemap-default.webp)
+Open a capture with Ctrl+O, from right-click → Open with, or by naming it on
+the command line. PulseMap indexes it in the background and the panes fill in
+as it goes; the bar shows the progress and a Cancel, which keeps what was
+already indexed. When indexing ends, PulseMap looks through the capture for
+what stands out, and the Findings pane fills.
 
-## Features
+From there the usual first moves are a click on the strongest finding, which
+selects the endpoint or conversation it's about and moves the playhead to when
+it started, and a scroll on the Timeline to zoom the window in on that
+stretch. Every other pane follows.
 
-### PCAP Replay
+PulseMap decodes Ethernet, IPv4, IPv6, TCP, UDP and ICMP. Its endpoints are IP
+addresses: frames without IP, such as ARP and LLDP, are counted but not drawn,
+though ARP and IPv6 neighbour discovery feed the MAC address findings.
+Malformed or truncated packets are counted by kind and skipped, never fatal.
 
-* Drag & drop, browse, or paste an absolute path to load any `.pcap` or `.pcapng` file.
-* Autoplay begins immediately. Pause, seek, and step one packet at a time with keyboard shortcuts.
-* **Sparkline** above the timeline shows packets-per-second shape across the entire capture — spot bursts before you seek into them.
-* Speed slider from 0.5× to 10× with real-time adjustment.
+## The panes
 
-### Live Capture
+Every pane shows the same capture through the same **window** (the time range
+shown), the same **filter** and the same **selection**. A click selects an
+item, Ctrl+click adds or removes one, and Escape clears the selection.
 
-* Interface dropdown auto-populated on connect with friendly adapter names.
-* One-click start/stop. Works with any Scapy-compatible interface.
-* On Windows, requires Npcap installed in WinPcap-compatible mode.
+- **Graph.** Endpoints as rings sized by their traffic, conversations as
+  edges, and pulses moving along them as the playhead plays. Subnets are
+  shaded and named; zoomed out, busy subnets fold into one node and unfold as
+  you zoom in. The subjects of findings get a red ring.
+- **Matrix.** The busiest endpoints against each other; each cell is what one
+  sent the other.
+- **Lanes.** The busiest conversations over time, one row each, on a linear,
+  per-lane or log scale.
+- **Timeline.** The window's activity and the playhead. Click or drag to seek,
+  scroll to zoom the window, Shift+scroll to move it. The strip above shows the
+  whole capture, and both mark each finding's time.
+- **Flows.** Every flow in the window, sortable by any column, with each TCP
+  flow's resent, zero-window and duplicate-ACK counts. Ctrl+C copies rows for
+  a spreadsheet.
+- **Details.** A summary of the selection, or of the capture and the window
+  when nothing is selected. The endpoints, conversations and flows it lists
+  can be selected too.
+- **Findings.** What stands out in the capture, [below](#findings).
 
-### Animated Force Graph
+<figure>
+  <img src="/assets/images/pulsemap-graph.webp" alt="The Graph pane with one busy host at the centre and its peers around it, labelled by subnet and the subjects of findings ringed in red; Findings and Details on the right, the Timeline below" loading="lazy">
+  <figcaption>The Graph: who talks to whom, with findings ringed. Findings and Details are on the right, the Timeline and its window below.</figcaption>
+</figure>
 
-* Nodes represent IP addresses, sized by traffic volume.
-* Edges carry animated comet-trail dots in protocol colors as packets flow.
-* Edge stroke width and opacity scale with cumulative byte volume — the heaviest flows are immediately obvious.
-* Force simulation with adjustable repulsion, drag, and link distance. Fit-to-screen with one key.
+<figure>
+  <img src="/assets/images/pulsemap-matrix.webp" alt="The Matrix pane in the light theme, a grid of the busiest endpoints with the selection's rows and columns marked" loading="lazy">
+  <figcaption>The Matrix, in the light theme: rows send, columns receive, and the selection's rows and columns are marked.</figcaption>
+</figure>
 
-### Flows (Connection Table)
+<figure>
+  <img src="/assets/images/pulsemap-lanes.webp" alt="The Lanes pane, one row per busy conversation, with each direction's packets drawn on its own side of the row" loading="lazy">
+  <figcaption>Lanes: each busy conversation's packets over time, each direction on its own side.</figcaption>
+</figure>
 
-![Flows tab](/assets/images/pulsemap-flows.webp)
+Panes dock. Drag a tab onto another pane's edge or centre, close it with its
+×, and bring it back with "Show … pane" from the command list; "Reset layout"
+restores the default, and the layout is kept between runs. Times are offsets
+from the first packet (`1:02.345`), and Details and hover text add the clock
+time.
 
-* Full sortable table of all observed flows: source, destination, protocols, packet count, bytes, first seen, last seen, duration.
-* Click any row to open the inspector for that IP.
-* **Export PCAP** — downloads a `.pcap` filtered to the current IP/protocol filter and scrubber time window.
+Dark and light themes follow the Windows setting. Protocol colours come from
+the Okabe–Ito palette, which stays distinct under the common kinds of colour
+blindness, and each protocol's pulses also have their own shape, so colour is
+never the only cue.
 
-### Extracted Files
+## Findings
 
-![Files tab](/assets/images/pulsemap-files.webp)
+Once a capture is indexed, PulseMap looks through it for 46 kinds of finding
+in 12 families:
 
-* HTTP objects (images, documents, binaries) are automatically extracted from pcap TCP streams in the background.
-* The **📄 Files** button appears once extraction is complete, badged with the object count.
-* Click any file to download it directly from the captured data.
+| Family | For example |
+|---|---|
+| Scans | port scans, host and ping sweeps, slow scans, UDP scans, odd TCP flags |
+| Connections | SYN floods, half-open, failed and reset-heavy connections, repeated short connections |
+| Outliers | an endpoint talking to far more peers than the others |
+| Spikes | a second far busier than usual, for the capture, a protocol, an endpoint or a conversation, or for broadcast or multicast |
+| ICMP messages | ICMP bursts, many unreachable or time-exceeded messages, redirects, several routers advertising |
+| Beaconing | connections to one service starting at evenly spaced times |
+| Patterns | long-lived and most one-sided flows, amplification, heavy port-53 traffic, several DHCP servers |
+| Headers | odd addresses, unusual IP protocols, small fragments, TTL changes |
+| TCP health | resent or out-of-order segments, zero windows, duplicate ACKs |
+| MAC addresses | a changed MAC, two MACs for one address, gratuitous announcements, address sweeps |
+| Context | what to keep in mind when reading the rest: a gap in time, one direction only, out-of-order timestamps, packets captured twice |
+| Watch rules | traffic matching a filter of your own |
 
-### TCP Stream Viewer
+Each finding has a strength (low, medium or high, shown as a three-step
+meter), a subject (an endpoint, a conversation, a flow, a protocol or the
+whole capture) and a summary in numbers, such as "reached 100 ports in 5s,
+95 % unanswered or refused". Context findings get an "i" instead of a meter
+and aren't marked on the Graph or the Timeline.
 
-* Click any TCP edge in the graph or a row in the Flows table to open the raw stream.
-* Direction toggle: A→B / B→A / interleaved.
-* Format toggle: Text (UTF-8) / Hex dump.
-* Large streams load in 64 KB chunks with on-scroll fetching.
+A finding is a lead, not a verdict. A busy server, a backup, or a capture
+taken on one side of a link can look unusual too. Each finding says what it
+counted, so you can judge for yourself.
 
-### Anomaly Detection
+<figure>
+  <img src="/assets/images/pulsemap-findings.webp" alt="The Findings pane listing a slow scan and several failed-connection findings with their strength meters and summaries, beside the Flows pane and above the Timeline with each finding's time marked" loading="lazy">
+  <figcaption>Findings beside Flows. The Timeline below marks each finding's time across the whole capture.</figcaption>
+</figure>
 
-Pulsemap continuously watches for four threat patterns in real time:
+A click or Enter on a finding selects its subject and moves the playhead to
+its start. Above the list there's a search (an address, a subnet such as
+`10.0.0.0/24`, a kind or any word), a Strength menu, a Kinds checklist, and
+"In window" and "Matching filter" toggles. Strength and Kinds also decide
+which findings the Graph and the Timeline mark. "Filter to this finding"
+turns a finding into a filter, such as `finding scan.port and host 10.0.0.5`.
 
-* **Port scan** — one source reaches ≥15 distinct dst:port pairs within 5 s
-* **SYN flood** — ≥100 SYN-only TCP packets per second from one source
-* **PPS spike** — a single src→dst pair exceeds 500 pps
-* **ICMP burst** — ≥50 ICMP packets per second from one source
+**Detection settings** switches each kind on or off and changes its
+thresholds: how many ports make a scan, within how many seconds, and so on.
+Detection runs again a second after the last change, only what differs from
+the defaults is saved, and "Reset all to defaults" undoes it all.
 
-When a rule fires, the offending node pulses red and the event is logged in the **🔔 Alerts** panel with timestamp, rule type, and IP. Click any alert to open the inspector.
+**Watch rules** turn a filter into findings. Every conversation a rule's
+filter matches, with at least the number of packets you set, becomes a
+finding of the strength you choose. Add one from Detection settings, or with
+"Save filter as watch rule" while a filter is applied. You can have up to 32.
 
-![Alerts panel and device inspector](/assets/images/pulsemap-alerts-inspector.webp)
+## Filters
 
-### GeoIP Map
+Ctrl+F puts the caret in the filter field, and Enter applies the filter to
+every pane. A mistake is underlined as you type, with the reason under the
+field, and ↑ and ↓ recall this session's filters. The language is
+PulseMap's own, in the style of tcpdump's:
 
-* Toggle a world map panel rendered via D3 geoNaturalEarth1 + TopoJSON.
-* External IPs are resolved via `geoip2fast` (bundled database, no account required) and plotted as dots.
-* Dots fade over time. No performance cost when the panel is closed.
+```
+tcp port 443
+host 10.0.0.5 and not udp
+src net 192.168.1.0/24 or dst host 2001:db8::1
+icmp or (udp portrange 5000-5100)
+finding scan
+```
 
-### Inspector
+`host`, `net`, `port` and `portrange` each take an optional `src` or `dst`,
+and `finding` matches the flows of any finding, one kind (`finding scan.port`)
+or one family (`finding scan`). Addresses are IPv4 or IPv6 literals, never
+names, so nothing is looked up. "Filter to selection" turns the selection into
+a filter, and "Exclude from filter" adds `and not (…)` for it.
 
-* Click any node to open a side panel showing: IP, hostname (DNS), GeoIP location, packets sent/received, total bytes, protocol breakdown color bar, and peer list.
-* **Pin** the node in place so the simulation no longer moves it. Unpin with the same button.
+You don't need to remember any of that. The "?" at the end of the field, F1
+while the field has the caret, or the "Filter cheat sheet" command opens a
+summary of the whole language under the field.
 
-### Filtering
+<figure>
+  <img src="/assets/images/pulsemap-cheat-sheet.webp" alt="The filter cheat sheet open under the filter field, listing host, net, port, portrange, protocol and finding words with a one-line meaning for each" loading="lazy">
+  <figcaption>The filter cheat sheet, opened from the "?" at the end of the filter field.</figcaption>
+</figure>
 
-* Type any IP fragment to fade non-matching nodes and animations.
-* Protocol dropdown: All / TCP / UDP / ICMP / OTHER.
-* Filters apply live to the graph, stats overlay, and flying dots.
+## Export and Open in Wireshark
 
-## How It Works
+- **Export shown packets** (or **Export selected packets** with a selection)
+  writes the packets that are selected, match the filter and lie in the window
+  to a new file, in the capture's own format.
+- **Export without decryption secrets** does the same but leaves out a
+  pcapng's decryption secrets. A plain export copies them, and the bar warns
+  that it did.
+- **Open in Wireshark** writes the same packets to a temporary file and opens
+  it in Wireshark, if it's installed. PulseMap deletes the file when it exits
+  after Wireshark has, or at its next start.
 
-### High-level runtime flow
+Exports wait for indexing to finish, so they never write too few packets, and
+can be cancelled from the bar.
 
-1. Browser connects via SocketIO. Server emits available interfaces and restores any in-progress state.
-2. **PCAP path:** `parser.py` streams the file with Scapy, builds packet records and PPS buckets, returns summary. `extractor.py` reassembles TCP streams and extracts HTTP objects in a background thread. DNS and GeoIP workers resolve IPs asynchronously.
-3. **Live capture:** Scapy `sniff()` runs in a daemon thread. Each packet is processed by the same `packet_to_record` pipeline and emitted immediately.
-4. The replay loop wakes at sub-millisecond precision, emits `packet` events in real-time-speed order, and handles pause/seek/speed-change via a shared state dict protected by a `threading.Lock`.
-5. The D3 frontend receives `packet` events, upserts nodes and links, fires comet-trail animations, runs anomaly detection, and updates the stats overlay — all at wire speed.
+## Keyboard and commands
 
----
+Every action is a command. Ctrl+Shift+P lists them all with their shortcuts,
+and typing narrows the list. The main shortcuts:
 
-### Sequence diagram — PCAP replay
+| Key | Does |
+|---|---|
+| Ctrl+O | Open a capture |
+| Ctrl+F | Edit the filter |
+| Ctrl+Shift+F | Search the findings |
+| Space | Play or pause |
+| + and − | Speed up or slow down |
+| Home, End | Move the playhead to the capture's start or end |
+| F6, Shift+F6 | Move focus between panes |
+| Ctrl+Tab | Switch tabs |
+| Ctrl+=, Ctrl+−, Ctrl+0 | Zoom in, out, or fit, in the focused pane |
+| Shift+F10 or the Menu key | Open the menu for the focused item |
+| Ctrl+W | Close the focused pane |
+| Escape | Clear the selection |
+
+The arrow keys belong to the focused pane, and docking works from the keyboard
+too, with commands such as "Move pane left" and "Grow pane".
+
+<figure>
+  <img src="/assets/images/pulsemap-commands.webp" alt="The command list open over the Graph, showing commands such as Open capture, Play or pause and Filter cheat sheet with their shortcuts" loading="lazy">
+  <figcaption>The command list (Ctrl+Shift+P): every action, with its shortcut.</figcaption>
+</figure>
+
+PulseMap also takes a capture, a start time and a filter on the command line:
+
+```
+pulsemap [--at time] [--filter expr] [capture.pcap | capture.pcapng]
+pulsemap --at 1:30 --filter "tcp and host 10.0.0.1" capture.pcapng
+```
+
+`--at` places the playhead once indexing reaches it, as an offset from the
+first packet or an RFC 3339 time.
+
+## How it works
 
 <div class="mermaid">
-sequenceDiagram
-    participant User as Browser
-    participant Flask as main.py (Flask/SocketIO)
-    participant Parser as parser.py
-    participant Extractor as extractor.py
-    participant Workers as DNS + GeoIP workers
-    participant D3 as D3 Frontend
-
-    User->>Flask: load_pcap {path}
-    Flask->>Parser: parse_pcap(path)
-    Parser-->>Flask: {packets[], pps_buckets, summary}
-    Flask-->>User: pcap_loaded {packet_count, duration, t0, t_end, pps_buckets}
-
-    Flask->>Extractor: reassemble_tcp_streams(path) [background]
-    Flask->>Extractor: extract_http_objects(path) [background]
-    Extractor-->>User: streams_ready {streams[]}
-    Extractor-->>User: files_ready {files[]}
-
-    User->>Flask: play
-    Flask->>Flask: start replay loop thread
-
-    loop For each packet at real-time speed
-        Flask-->>User: packet {src, dst, proto, size, ts, sport, dport, flags}
-        Flask->>Workers: enqueue_dns(ip), enqueue_geo(ip)
-        Workers-->>User: dns {ip, hostname}
-        Workers-->>User: geo {ip, country, city, lat, lon}
-    end
-
-    Flask-->>User: playback_ended
-</div>
-
-
-### Sequence diagram — Live capture
-
-<div class="mermaid">
-sequenceDiagram
-    participant User as Browser
-    participant Flask as main.py (Flask/SocketIO)
-    participant Scapy as Scapy sniff thread
-    participant Workers as DNS + GeoIP workers
-    participant D3 as D3 Frontend
-
-    User->>Flask: start_live {iface}
-    Flask->>Scapy: sniff(iface, prn=on_packet, store=False) [daemon thread]
-    Flask-->>User: live_started {iface}
-
-    loop For each captured packet
-        Scapy->>Flask: on_packet(pkt)
-        Flask->>Flask: packet_to_record(pkt)
-        Flask-->>User: packet {src, dst, proto, size, ts, ...}
-        Flask->>Workers: enqueue_dns(ip), enqueue_geo(ip)
-        Workers-->>User: dns / geo events
-    end
-
-    User->>Flask: stop_live
-    Flask->>Scapy: stop_filter → True
-    Scapy-->>Flask: sniff returns
-    Flask-->>User: live_stopped
-</div>
-
-### Flow diagram — data pipeline
-
-<div class="mermaid">
-flowchart TD
-    A["PCAP file or live interface"] --> B["packet_to_record — Scapy layer extraction"]
-    B --> C["packet SocketIO event → Browser"]
-    C --> D["trackPacket — upsert nodes + links"]
-    D --> E["animatePacket — comet trail D3 animation"]
-    D --> F["checkAnomalies — rolling window detection"]
-    D --> G["stats overlay — PPS / BPS / top talkers"]
-    B --> H["DNS worker — reverse lookup"]
-    B --> I["GeoIP worker — geoip2fast lookup"]
-    H --> J["dns event → label node"]
-    I --> K["geo event → plot on world map"]
-    A --> L["extractor.py — TCP reassembly + HTTP extraction"]
-    L --> M["streams_ready + files_ready events"]
+flowchart LR
+    A["pcap / pcapng file"] --> B["Engine: read and decode<br/>Ethernet, IPv4/6, TCP, UDP, ICMP"]
+    B --> C["Index on disk<br/>cached per capture"]
+    C --> D["Queries for the window,<br/>filter and selection"]
+    D --> E["Panes<br/>drawn by Gio on the GPU"]
+    C --> F["Detection<br/>after indexing ends"]
+    F --> G["Findings<br/>cached with the index"]
+    G --> E
 
     style A fill:#0e7490,stroke:#22d3ee,stroke-width:2px,color:#fff
     style C fill:#1e3a5f,stroke:#3b82f6,stroke-width:2px,color:#fff
     style F fill:#7f1d1d,stroke:#ef4444,stroke-width:2px,color:#fff
 </div>
 
-## Code Architecture
+PulseMap is one Go binary in two parts: an engine that reads captures, builds
+the index and answers queries, and a UI that draws the panes. The UI only
+talks to the engine through a written contract.
 
-### Components & responsibilities
+- **The index lives on disk, not in memory.** The engine reads the capture
+  and writes a compact record of every packet to an index under
+  `%LOCALAPPDATA%\PulseMap\index`, so the capture's size isn't limited by
+  memory. The index is keyed by the file's path, size, modification time and a
+  hash of its header, so a capture opened before opens at once, and a changed
+  one gets a fresh index. The cache is capped at 10 GB, oldest first out.
+- **Indexing runs in the background.** It has its own goroutines, and the
+  window never waits on it: panes draw what has been indexed so far, and the
+  rest fills in.
+- **Detection works on the index.** It runs on your machine once indexing
+  ends, and its findings are saved with the index, so a capture opened again
+  shows them at once. Changing a threshold or a watch rule runs it again.
+- **The window is native.** [Gio](https://gioui.org/) draws it on the GPU
+  through Direct3D 11.
+- **The only network call is opt-in.** At first launch a strip along the
+  top asks whether to check for updates daily. If you agree, PulseMap asks
+  GitHub at most once a day whether a newer release exists and says so; it
+  never downloads anything. Say no and it makes no network calls at all.
 
-| File | Responsibility |
-|------|---------------|
-| `main.py` | Flask + SocketIO server. Replay loop, DNS worker, GeoIP worker, live sniff thread. Routes for pcap upload, export, and TCP stream slices. Startup banner, argparse, auto-browser launch. |
-| `parser.py` | Scapy pcap streaming parser. `packet_to_record` extracts IP/TCP/UDP/ICMP fields. `summarize` computes per-node stats and 200-bucket PPS array for the sparkline. |
-| `extractor.py` | TCP stream reassembly (`reassemble_tcp_streams`) and HTTP object extraction (`extract_http_objects`). Streams both A→B and B→A directions. |
-| `geoip.py` | `geoip2fast` wrapper. `lookup(ip)` returns `{country, country_code, city, lat, lon}` or `None` for private/loopback IPs. |
-| `templates/index.html` | Single-file D3 v7 frontend. Force simulation, comet animations, anomaly detection, stats overlay, inspector, connection table, TCP stream viewer, GeoIP map panel, sparkline, keyboard shortcuts. |
+The index holds addresses, ports and times from your captures, so it's as
+sensitive as the captures themselves, and it never leaves your profile.
+"Clear index cache" empties it.
 
----
+Very large captures have limits in 1.0: the index takes up to about a million
+endpoints, 1.5 million conversations and 3 million flows, and packets past
+those are counted but not drawn.
 
-### Key data structures
+Every push runs the tests on GitHub Actions on Windows x64 and arm64, with a
+headless render check of each pane, and the engine's tests on Linux too. The
+readers, decoders and filter parser are fuzzed.
 
-#### Packet record (`parser.py`)
+## Install
 
-```python
-{
-    "src":   "192.168.1.10",
-    "dst":   "93.184.216.34",
-    "proto": "TCP",           # TCP | UDP | ICMP | OTHER
-    "size":  1460,            # bytes
-    "ts":    1700000000.123,  # epoch float
-    "sport": 54321,
-    "dport": 443,
-    "flags": "S",             # TCP flags string, or ""
-}
-```
+Everything is on the
+[v1.0.0 release page](https://github.com/GamehunterKaan/PulseMap/releases/tag/v1.0.0):
 
-#### Link record (frontend `links` Map)
+- **MSI**, for x64 or arm64. Installs for all users, adds `pulsemap` to the
+  PATH and PulseMap to the Start menu, and adds it to right-click → Open with
+  for `.pcap` and `.pcapng` files. It opens those files only where no other
+  program does yet, so it won't take them from Wireshark; "Make PulseMap the
+  default for captures" opens Windows' Default apps page if you want it to.
+  It needs an administrator's approval.
+- **Zip**, for x64 or arm64: `pulsemap.exe`, to run from anywhere without
+  installing it or admin rights.
+- **winget**: `winget install GamehunterKaan.PulseMap`, once the package is
+  accepted. Its
+  [submission](https://github.com/microsoft/winget-pkgs/pull/511472) is in
+  review at Microsoft.
+- **From source**, with Go 1.27:
+  `go install -tags noopengl github.com/GamehunterKaan/PulseMap/cmd/pulsemap@latest`
+  with `CGO_ENABLED=0`.
 
-```javascript
-{
-  source:    "192.168.1.10",
-  target:    "93.184.216.34",
-  count:     842,
-  bytes:     1243008,
-  firstSeen: 1700000000123,   // ms
-  lastActive: 1700000060000,  // ms
-  protos:    { TCP: 1200000, UDP: 43008, ICMP: 0, OTHER: 0 }
-}
-```
+PulseMap isn't code-signed yet, so SmartScreen and the installer's admin
+prompt name an unknown publisher. `SHA256SUMS.txt` on the release page lists
+every file's checksum, so you can check what you downloaded.
 
-#### Talker record (frontend `talkers` Map)
+Settings and the layout are kept in `%APPDATA%\PulseMap`, the index cache and
+logs in `%LOCALAPPDATA%\PulseMap`. Uninstalling removes the program and
+leaves those.
 
-```javascript
-{
-  sent:   412,
-  recv:   430,
-  bytes:  1243008,
-  protos: { TCP: 1200000, UDP: 43008, ICMP: 0, OTHER: 0 }
-}
-```
+## What's next
 
-#### Alert entry (frontend `alerts` array)
+These aren't in 1.0; each is tracked as an issue in the
+[After v1.0 milestone](https://github.com/GamehunterKaan/PulseMap/milestone/6):
 
-```javascript
-{
-  ts:     1700000045000,   // ms
-  type:   "port_scan",     // port_scan | syn_flood | pps_spike | icmp_burst
-  ip:     "10.0.0.5",
-  detail: "42 dst:port pairs in 5s"
-}
-```
+- live capture through Npcap;
+- reading a capture from stdin (`pulsemap -`);
+- host names, from the capture and from opt-in DNS lookups, and locations
+  (GeoIP) for public addresses;
+- a protocol breakdown of the packets shown;
+- Linux and macOS builds;
+- code signing for the exe and the MSIs;
+- room for larger captures than the 1.0 limits above.
 
----
-
-### Socket events reference
-
-#### Server → Browser
-
-| Event | Payload | Description |
-|-------|---------|-------------|
-| `packet` | `{src, dst, proto, size, ts, sport, dport, flags}` | Single packet during replay or live capture |
-| `pcap_loaded` | `{packets, node_count, duration, t0, t_end, pps_buckets}` | PCAP parse complete |
-| `streams_ready` | `{count, streams[{id, src, sport, dst, dport, bytes}]}` | TCP stream reassembly complete |
-| `files_ready` | `{count, files[{filename, size, src, dst}]}` | HTTP object extraction complete |
-| `dns` | `{ip, hostname}` | Reverse DNS result |
-| `geo` | `{ip, country, country_code, city, lat, lon}` | GeoIP result |
-| `progress` | `{ts}` | Current replay timestamp (throttled) |
-| `seeked` | `{ts}` | Scrubber position after seek or step |
-| `state_changed` | `{playing?, speed?}` | Play/pause or speed changed |
-| `playback_ended` | — | Replay reached end of capture |
-| `live_started` | `{iface}` | Live capture running |
-| `live_stopped` | — | Live capture stopped |
-| `interfaces` | `[{id, label}]` | Available network interfaces |
-| `error` | `{message}` | Error (e.g. Npcap not installed) |
-
-#### Browser → Server
-
-| Event | Payload | Description |
-|-------|---------|-------------|
-| `load_pcap` | `{path}` | Load a pcap by filesystem path |
-| `play` / `pause` | — | Start or pause replay |
-| `set_speed` | `{speed}` | Set replay speed (0.5–10) |
-| `seek` | `{ts}` | Seek to timestamp |
-| `step` | `{delta}` | Step ±N packets |
-| `start_live` | `{iface}` | Begin live capture |
-| `stop_live` | — | Stop live capture |
-
----
-
-### Anomaly detection
-
-All detection runs client-side inside `trackPacket()` using rolling time windows — no server round-trip required.
-
-| Rule | Condition | Window |
-|------|-----------|--------|
-| Port scan | 1 src → ≥15 distinct dst:port pairs | 5 s |
-| SYN flood | 1 src → ≥100 TCP SYN (no ACK) packets | 1 s |
-| PPS spike | 1 src→dst pair → ≥500 packets | 1 s |
-| ICMP burst | 1 src → ≥50 ICMP packets | 1 s |
-
-Each rule throttles per-(rule, ip) for 5 s to prevent alert storms. Cap of 200 alerts retained in memory.
-
----
-
-### Protocol colors
-
-| Color | Protocol |
-|-------|----------|
-| Cyan `#22d3ee` | TCP |
-| Orange `#fb923c` | UDP |
-| Red `#ef4444` | ICMP |
-| Gray `#94a3b8` | OTHER |
-
----
-
-## Installation & Usage
-
-### Install
-
-```bash
-git clone https://github.com/GamehunterKaan/pulsemap.git
-cd pulsemap
-pip install -r requirements.txt
-```
-
-### Run
-
-```bash
-python main.py              # default port 5000
-python main.py --port 8080  # custom port
-```
-
-The browser opens automatically. If it doesn't, navigate to **http://127.0.0.1:5000**.
-
-### Windows notes
-
-* Live capture requires [Npcap](https://npcap.com/). During install, check **"Install Npcap in WinPcap API-compatible Mode"**.
-* Run the terminal as **Administrator** if you get permission errors on live capture.
-
-### Keyboard shortcuts
-
-| Key | Action |
-|-----|--------|
-| `Space` | Play / Pause |
-| `← →` | Step one packet |
-| `+ −` | Speed up / down |
-| `F` | Fit graph to screen |
-| `Esc` | Close inspector, clear filter |
-| `/` | Focus IP filter input |
-| `?` | Show shortcut help overlay |
-
----
-
-### Sample pcap files
-
-[Wireshark sample captures](https://wiki.wireshark.org/SampleCaptures) are a good source of test data covering HTTP, DNS, ICMP, and various anomaly patterns.
+The screenshots show the Neris botnet capture from the
+[CTU-13 dataset](https://www.stratosphereips.org/datasets-ctu13) (Stratosphere
+Laboratory, Czech Technical University in Prague).
