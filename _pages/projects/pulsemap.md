@@ -14,7 +14,7 @@ header:
     - label: "<i class='fab fa-github'></i> Source on GitHub"
       url: "https://github.com/GamehunterKaan/PulseMap/"
     - label: "<i class='fas fa-download'></i> Download v1.0"
-      url: "https://github.com/GamehunterKaan/PulseMap/releases/tag/v1.0.0"
+      url: "https://github.com/GamehunterKaan/PulseMap/releases"
 excerpt: >
   A packet capture you can watch: endpoints as rings, conversations as edges with pulses moving along them, and whatever stands out ringed in red. A native Windows app for the first look at a capture.
 ---
@@ -293,7 +293,7 @@ readers, decoders and filter parser are fuzzed.
 ## Install
 
 Everything is on the
-[v1.0.0 release page](https://github.com/GamehunterKaan/PulseMap/releases/tag/v1.0.0):
+[releases page](https://github.com/GamehunterKaan/PulseMap/releases):
 
 - **MSI**, for x64 or arm64. Installs for all users, adds `pulsemap` to the
   PATH and PulseMap to the Start menu, and adds it to right-click → Open with
@@ -303,10 +303,7 @@ Everything is on the
   It needs an administrator's approval.
 - **Zip**, for x64 or arm64: `pulsemap.exe`, to run from anywhere without
   installing it or admin rights.
-- **winget**: `winget install GamehunterKaan.PulseMap`, once the package is
-  accepted. Its
-  [submission](https://github.com/microsoft/winget-pkgs/pull/511472) is in
-  review at Microsoft.
+- **winget**: `winget install GamehunterKaan.PulseMap`.
 - **From source**, with Go 1.27:
   `go install -tags noopengl github.com/GamehunterKaan/PulseMap/cmd/pulsemap@latest`
   with `CGO_ENABLED=0`.
