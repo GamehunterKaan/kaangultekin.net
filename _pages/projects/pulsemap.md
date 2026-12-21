@@ -22,6 +22,14 @@ excerpt: >
 Version 1.0 came out on 19 December 2026, for Windows 10 22H2 and Windows 11
 on x64 and arm64. It's open source under the MIT licence.
 
+<figure>
+  <video controls playsinline preload="none" width="1920" height="1080" poster="/assets/images/pulsemap-film-poster.webp" aria-label="PulseMap film, 72 seconds, with music and no speech: one packet, a botnet capture, the hunt for the infected machine, and a backbone link with 33,876,455 packets">
+    <source src="/assets/videos/pulsemap-film.mp4" type="video/mp4">
+    <a href="/assets/videos/pulsemap-film.mp4">Watch the PulseMap film</a>
+  </video>
+  <figcaption>One packet, then 33,876,455 of them (72 seconds, with sound). The captures and the app are real; the 3D views were made for the film.</figcaption>
+</figure>
+
 ## What it's for
 
 Wireshark is the right tool for reading a capture packet by packet. It's a
@@ -128,6 +136,14 @@ meter), a subject (an endpoint, a conversation, a flow, a protocol or the
 whole capture) and a summary in numbers, such as "reached 100 ports in 5s,
 95 % unanswered or refused". Context findings get an "i" instead of a meter
 and aren't marked on the Graph or the Timeline.
+
+<figure>
+  <video controls playsinline preload="none" width="720" height="1280" style="max-width: 20rem; margin-inline: auto" poster="/assets/images/pulsemap-hunt-poster.webp" aria-label="The hunt, 27 seconds, with music and no speech: 204 findings light up in a botnet capture, and the filter finding scan.slow leads to the infected machine, 147.32.84.165">
+    <source src="/assets/videos/pulsemap-hunt.mp4" type="video/mp4">
+    <a href="/assets/videos/pulsemap-hunt.mp4">Watch the hunt</a>
+  </video>
+  <figcaption>From 204 findings to one infected machine (27 seconds, with sound).</figcaption>
+</figure>
 
 A finding is a lead, not a verdict. A busy server, a backup, or a capture
 taken on one side of a link can look unusual too. Each finding says what it
@@ -332,4 +348,6 @@ These aren't in 1.0; each is tracked as an issue in the
 
 The screenshots show the Neris botnet capture from the
 [CTU-13 dataset](https://www.stratosphereips.org/datasets-ctu13) (Stratosphere
-Laboratory, Czech Technical University in Prague).
+Laboratory, Czech Technical University in Prague). The videos show it too, along
+with a backbone capture from the [MAWI archive](https://mawi.wide.ad.jp/mawi/)
+(WIDE Project).
