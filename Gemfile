@@ -1,6 +1,5 @@
 source "https://rubygems.org"
 
-# This site has no theme gem — layouts, includes, and styles live in this repo.
 gem "jekyll", "~> 4.4"
 
 group :jekyll_plugins do
