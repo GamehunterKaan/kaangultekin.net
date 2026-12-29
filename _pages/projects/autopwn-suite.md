@@ -19,8 +19,8 @@ excerpt: >
   An open-source scanner that goes from "what is on this network?" to "which of these machines has a known hole, and is there an exploit for it?" in one command. I started it in 2022 and rebuilt most of it in 2026.
 ---
 
-As of November 2026 it has more than 1,150 stars and 146 forks on GitHub,
-over 1,090 commits since May 2022, and the
+As of December 2026 it has more than 1,150 stars and 164 forks on GitHub,
+over 1,340 commits since May 2022, and the
 [OpenSSF Best Practices badge](https://www.bestpractices.dev/projects/15518) at
 Gold.
 
@@ -41,7 +41,9 @@ Then it went quiet for a while. 2023 has no commits at all, and in 2024 I
 mostly kept it alive after NIST retired the old NVD API. It came back in
 stages: a daemon mode and a Linux installer in late 2025, the web dashboard in
 spring 2026, and then October 2026, when I shipped nine releases in one month.
-This page describes where that left it.
+The seven since then were mostly fixes, a good part of them from other
+contributors. This page describes 2.13.1 and the redesigned
+dashboard that follows it.
 
 ## What it does
 
@@ -54,7 +56,8 @@ A full run goes like this:
    Vulnerability Database or from a local copy.
 5. Download public exploits for those CVEs from Exploit-DB.
 6. Check any web servers it found for common application bugs and misconfigurations.
-7. Write a report, and if you want, email it or post it to a webhook.
+7. Write a report as HTML, text, SVG, JSON or SARIF (the format code-scanning
+   tools read), and if you want, email it or post it to a webhook.
 
 You can drive it four ways: the `autopwn-suite` command, a web dashboard, a
 Python library, or a systemd service that rescans the network on a schedule.
@@ -117,6 +120,11 @@ database. Copy that file to an air-gapped machine and `--offline` scans
 against it with no internet at all: no NVD, no exploit downloads, no
 notifications, only Nmap talking to the targets you named.
 
+The local copy is worth having on a connected machine too. Since 2.11 a normal
+scan uses it instead of NVD's API if it was updated in the last seven days, which
+is faster and needs no API key. Once you have downloaded it, AutoPWN refreshes a
+copy that is a day old by itself.
+
 ## Web checks
 
 When a scan finds a web server, AutoPWN crawls it (same origin only, 250 pages
@@ -144,27 +152,35 @@ In the dashboard every finding opens up to its evidence: the baseline request,
 the probe, the repeat and what changed between them, along with the likely
 impact, the fix, and CWE and OWASP references. You can download a reproducer
 as a Python script, curl commands, a browser page (for XSS and CORS) or a JSON
-request plan. A **Verify** button replays the recorded requests to see whether
+request plan. A **Verify evidence** button replays the recorded requests to see whether
 the issue is still there. Viewing or downloading a PoC never touches the
 target; only Verify does.
 
 <figure>
-  <img src="/assets/images/autopwn-suite-web-security.webp" alt="The Web Security tab listing findings with severity and confidence labels" loading="lazy">
-  <figcaption>The Web Security tab after a scan of a deliberately broken test app on localhost.</figcaption>
+  <img src="/assets/images/autopwn-suite-web-security.webp" alt="The Web security tab: seven findings on the left, and the selected SQL injection with its evidence, impact and fix on the right" loading="lazy">
+  <figcaption>The Web security tab after a scan of a deliberately broken test site on localhost.</figcaption>
 </figure>
 
 <figure>
-  <img src="/assets/images/autopwn-suite-poc-verify.webp" alt="A reflected XSS finding on its PoC and Verify tab, showing evidence reproduced and a Python reproducer" loading="lazy">
-  <figcaption>A reflected XSS finding after Verify: the evidence reproduced, and the Python reproducer ready to copy or download.</figcaption>
+  <img src="/assets/images/autopwn-suite-poc-verify.webp" alt="A reflected XSS finding marked as reproduced, with a Python reproducer and the result of the verification" loading="lazy">
+  <figcaption>A reflected XSS finding after Verify evidence: reproduced, and the Python reproducer ready to copy or download.</figcaption>
 </figure>
 
 ## The dashboard
 
 `autopwn-suite --web` starts it on `127.0.0.1:8080`.
 
+I redesigned it in December 2026 to feel like the terminal tool it belongs to.
+Instead of a page of cards it is a set of numbered panes, so on a desktop
+starting a scan, its progress, the raw output, the host you picked and the
+overall exposure all fit on one screen. You can drive it from the keyboard: a
+number jumps to its pane, `/` filters, `n` starts a new scan, `z` enlarges the
+pane you're in and `?` lists every key. On a phone the panes stack. The redesign
+ships with the release after 2.13.1.
+
 <figure>
-  <img src="/assets/images/autopwn-suite-dashboard.webp" alt="The AutoPWN Suite dashboard with two completed scans and the host detail panel listing CVEs" loading="lazy">
-  <figcaption>Two finished scans of a local test server: a network scan that found an old Apache and matched 88 CVEs, and a website-only scan with 18 findings.</figcaption>
+  <img src="/assets/images/autopwn-suite-dashboard.webp" alt="The main screen of the AutoPWN Suite dashboard during a network scan, with panes for the new scan, the hosts, the output, the selected host and the exposure" loading="lazy">
+  <figcaption>The main screen during a network scan, shown with sample data. A port with known CVEs is underlined in the color of the worst one.</figcaption>
 </figure>
 
 From there you can:
@@ -179,13 +195,13 @@ From there you can:
 - check for updates and apply them from Settings.
 
 <figure>
-  <img src="/assets/images/autopwn-suite-vulnerabilities.webp" alt="The Vulnerabilities tab with category filters and a table of Apache CVEs" loading="lazy">
-  <figcaption>The Vulnerabilities tab. One CVE can fall into more than one category, so the counts add up to more than the total.</figcaption>
+  <img src="/assets/images/autopwn-suite-vulnerabilities.webp" alt="The Vulnerabilities tab with a filter, categories, a table of CVEs and the details of the selected one" loading="lazy">
+  <figcaption>The Vulnerabilities tab with the same sample data. One CVE can fall into more than one category, so the counts add up to more than the total.</figcaption>
 </figure>
 
 <figure>
-  <img src="/assets/images/autopwn-suite-scan-running.webp" alt="A scan in progress, with a progress bar showing the current web check and its request count" loading="lazy">
-  <figcaption>A scan in progress. The bar follows the current stage, here a blind SQL injection check 129 requests into its budget of 10,000.</figcaption>
+  <img src="/assets/images/autopwn-suite-scan-running.webp" alt="A website scan in progress, with a progress bar showing the current check and its request count" loading="lazy">
+  <figcaption>A website scan in progress. The bar follows the current stage, here a blind SQL injection check 58 requests into its budget of 10,000.</figcaption>
 </figure>
 
 Since 2.7 the dashboard has no box for raw Nmap flags. It builds the Nmap
@@ -213,7 +229,9 @@ and 2.6.1 fixed it the next day.
 
 The review produced 21 advisories in all. Every one is written up in public
 with the affected versions, the impact, how to mitigate it, and once it's
-fixed, the release that fixed it. Some of what changed because of it:
+fixed, the release that fixed it. Five more have been added since, two of them
+about websites that could end a scan early, and all 26 are fixed. Some of what
+changed because of the review:
 
 - The dashboard requires a login. On first start it creates an `admin` account
   with a random password, prints it once and stores only a scrypt hash.
@@ -234,8 +252,9 @@ And around the code itself:
 - Releases reach PyPI through trusted publishing, artifacts are signed with
   Sigstore, and the standalone binaries are built twice and have to come out
   byte-for-byte identical.
-- The Docker image pins its base image by digest and installs only
-  hash-pinned dependencies.
+- The Docker image is built on Alpine Linux, with the base image pinned by
+  digest, every system package by version and every Python dependency by hash.
+  A release stops if any of them has a known vulnerability.
 - CI runs the test suite, Bandit, CodeQL and an OWASP ZAP scan against a live
   dashboard, and ClusterFuzzLite fuzzes the parsers a pull request touches.
 
@@ -259,6 +278,13 @@ Gold, the highest level, and all three OpenSSF Baseline levels.
 | 21&nbsp;Oct&nbsp;2026 | 2.8 | Turkish, self-update from the command line, and CVE categories |
 | 24&nbsp;Oct&nbsp;2026 | 2.8.1 | Update checks and updates from the dashboard's Settings |
 | 29&nbsp;Oct&nbsp;2026 | 2.9 | CVE matching through NVD's version ranges and Nmap's CPEs |
+| 15&nbsp;Nov&nbsp;2026 | 2.9.1 | Python 3.11.5 or newer, and updating a git checkout verifies the signed release first |
+| 22&nbsp;Nov&nbsp;2026 | 2.9.2 | Three security fixes in the dashboard's settings and logs |
+| 26&nbsp;Nov&nbsp;2026 | 2.10 | Fixes across the command line, the daemon installer and the dashboard |
+| 1&nbsp;Dec&nbsp;2026 | 2.11 | Faster local lookups, a local database that keeps itself up to date, and a maintained AUR package |
+| 24&nbsp;Dec&nbsp;2026 | 2.12 | JSON and SARIF reports, and command line flags that win over the config file |
+| 27&nbsp;Dec&nbsp;2026 | 2.13 | Notifications for web findings, and scans that carry on after one target fails |
+| 27&nbsp;Dec&nbsp;2026 | 2.13.1 | The Docker image on Alpine, and host discovery that waits for slow devices such as phones |
 
 The full notes are in the
 [changelog](https://github.com/GamehunterKaan/AutoPWN-Suite/blob/main/CHANGELOG.md),
@@ -278,7 +304,8 @@ autopwn-suite --web               # the dashboard, on http://127.0.0.1:8080
 ```
 
 Every release also has single-file binaries for Linux (x64 and ARM), Windows
-and macOS that don't need Python, and there's a Docker image:
+and macOS that don't need Python. On Arch Linux it's in the AUR as
+`python-autopwn-suite`, and there's a Docker image:
 
 ```bash
 docker run -it --net=host gamehunterkaan/autopwn-suite -t 192.168.1.0/24 -y
@@ -327,6 +354,7 @@ flowchart LR
 | `vulnerability_db.py` | Download, verify and query the offline NVD mirror |
 | `vulnerability_categories.py` | Sort CVEs into categories from their CWE IDs |
 | `getexploits.py` | Find and download exploits on Exploit-DB |
+| `json_report.py`, `sarif_report.py` | Write the JSON and SARIF reports |
 | `web/` | The crawler, the web checks, evidence capture, PoC generation and replay |
 | `web_ui.py`, `web_auth.py` | The dashboard: REST API, live event stream, scheduler and login |
 | `api.py` | `AutoScanner`, for use as a library |
@@ -339,11 +367,12 @@ and the [threat model](https://github.com/GamehunterKaan/AutoPWN-Suite/blob/main
 
 ## Thanks, and contributing
 
-AutoPWN Suite has had help.
-[iaacornus](https://github.com/iaacornus) contributed nearly a hundred commits
-between 2022 and 2024, [qarademir](https://github.com/qarademir) added the
-Turkish translation, [codeyevsky](https://github.com/codeyevsky) wrote the
-first version of self-update, and others sent fixes along the way.
+AutoPWN Suite stopped being a one-person project a while ago. Contributors all
+around the world have given it code, fixes, a translation and careful bug
+reports, and it is a much better tool because of them. To every one of you:
+thank you. The
+[README](https://github.com/GamehunterKaan/AutoPWN-Suite#thanks) shows everyone
+who has contributed.
 
 Pull requests are welcome, and you don't need to open an issue first. Security
 problems should go through the
