@@ -113,7 +113,7 @@ This is deliberately **not** the textbook drawdown, which runs from a peak until
 | **> 100** | made money the market did not |
 | **< 0** | fell further than the index |
 
-The six BIST 30 index trackers that lived through all ten land at 2, 2, 3, 4, 6 and 8 — which is the calibration check, since tracking the index is exactly what avoiding none of its fall looks like.
+The eight BIST 30 index trackers that lived through all ten land at 1, 2, 2, 3, 4, 5, 6 and 8 — which is the calibration check, since tracking the index is exactly what avoiding none of its fall looks like.
 
 ![Speculative-share exposure and crash protection on a fund page](/assets/images/fundhunter-crash.webp)
 
@@ -183,7 +183,7 @@ Concentration is published as a count, not an index: the number of equal-sized p
 
 **The panel no fund page can ever draw**, because it needs every fund's filing at once. It sits on the portfolio page and compares the funds you own. Two funds sharing most of their portfolio are one position wearing two names, and someone holding both believes they have diversified.
 
-![Two funds overlapping 81%, and the positions that account for it](/assets/images/fundhunter-overlap.webp)
+![Two funds overlapping 86%, and the positions that account for it](/assets/images/fundhunter-overlap.webp)
 
 The measure is the **sum of the smaller weight wherever both hold the same thing** — two funds each 40% in a share overlap 40 points there; one at 40% and one at 5% overlap 5. That is the amount of the pair which is not a second position at all, and it runs 0 to 100 the way a reader expects. Not correlation, which two funds holding entirely different banks would score high on and which says nothing about owning the same shares twice.
 
