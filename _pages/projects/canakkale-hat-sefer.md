@@ -1,13 +1,13 @@
 ---
-title: Çanakkale Hat & Sefer
+title: 17HatSefer
 layout: project
 permalink: /projects/canakkale-hat-sefer/
 use_mermaid: true
 order: 3
 card_description: >
   Çanakkale's buses have no official app, so I made one: live bus positions,
-  a trip planner, the municipality's PDF timetables turned into something
-  usable, and alerts when your bus is close.
+  a trip planner, every line's timetable in one place, and step-by-step
+  guidance from your door to your stop.
 header:
   overlay_image: /assets/images/canakkale-hat-sefer.webp
   actions:
@@ -16,7 +16,7 @@ header:
     - label: "<i class='fas fa-arrow-up-right-from-square'></i> Open the app"
       url: "https://17hatsefer.kaangultekin.net/"
 excerpt: >
-  A bus app for Çanakkale, the city I live in: live tracking, trip planning, timetables and push notifications. It's a static site — no app store, no backend, no framework.
+  A bus app for Çanakkale, the city I live in: live tracking, trip planning, timetables and step-by-step guidance, in Turkish and English. It's a static site — no app store, no accounts, no framework.
 ---
 
 <figure>
@@ -29,11 +29,11 @@ excerpt: >
 
 ## Introduction
 
-Çanakkale's municipal bus system has no official app. Passengers rely on a seasonal PDF timetable buried on the municipality website, with no way to know where a bus actually is, which bus to take between two points, or when to expect the next one.
+Çanakkale's municipal bus system has no official app. The municipality's website has the timetables and a bus map, one line at a time, but nothing that says which bus to take between two points, or which one gets you there first.
 
-**Çanakkale Hat & Sefer** solves all of that as a static site served from GitHub Pages. It parses the municipality's PDF timetables automatically, pulls live bus positions from the kentkart API, plans trips with real-time ETA estimates, and delivers push notifications when your bus is approaching — even when your phone screen is off.
+**17HatSefer** solves that as a static site served from GitHub Pages. It reads the municipality's timetables automatically, shows where the buses are right now, plans trips door to door, and then guides you through the one you pick, step by step.
 
-No app store, no native install, no backend server. Everything runs in the browser.
+No app store, no native install, no user accounts. Everything runs in the browser; the only server-side piece is a small relay for the live bus positions.
 
 ---
 
@@ -41,9 +41,9 @@ No app store, no native install, no backend server. Everything runs in the brows
 
 ### Seferler — Live Schedule
 
-Automatically fetches every PDF timetable the municipality publishes and parses each one into structured schedules. A dynamic tab row exposes them all — regular weekday and weekend timetables alongside special-day PDFs the city posts such as Kurban Bayramı, Arefe, and dated one-offs. The tab matching today's date is preselected.
+Every line's timetable, read from the municipality's line pages several times a day. A tab row has one tab per kind of day: weekday and weekend, plus line-specific ones such as Friday's, which replace those lines' weekday times on Fridays. The tab matching today is preselected.
 
-Each tab shows all routes with departure times split by direction. On today's tab the next upcoming departure is highlighted and past times are greyed out; other tabs show their times plain for previewing future or past days. Each route card carries the kentkart route color badge and a **🚌 Canlı** button that launches the live tracker for that line.
+Each tab shows all routes with departure times split by direction. On today's tab the next upcoming departure is highlighted and past times are greyed out; other tabs show their times plain for previewing future or past days. Each route card carries the line's colour badge and a **Canlı** button that opens the live tracker for that line. Once a line's last departure has left, its card says whether that bus is still on the road.
 
 ![Schedule tab](/assets/images/17hatsefer-seferler.webp)
 
@@ -56,9 +56,9 @@ Tap the map (or use GPS) to pick a start and destination. The planner finds all 
 - **One-transfer trips** — when no single bus connects the two points, or a transfer is faster, the planner assembles a two-leg trip with a walking transfer between lines. A transfer only outranks a direct bus when it genuinely saves time
 - **Real walking distances** — walking segments use Valhalla pedestrian routing, so reachability and ETAs reflect actual on-foot distances that cross roads and follow footpaths, batched through Valhalla's distance-matrix API
 - **Taxi alternative** — each result list ends with a 🚕 taxi card showing driving distance, time, and an approximate fare from the Çanakkale tariff; tap it to draw the cab's route on the map
-- **Plan ahead** — time offset buttons (+30 dk, +1 sa, +2 sa) plan for departures later in the day
-- **Live bus data** — shows buses approaching your boarding stop right now with stop-level ETAs
-- **Schedule fallback** — when kentkart returns no live data, the next scheduled departure is used instead. On Bayram, Arefe, or any dated special day, the planner consults the matching schedule instead of the regular weekday one
+- **Plan ahead** — leave in 30 minutes or an hour, or pick a time to leave at or arrive by
+- **Live bus data** — when you're leaving now, a bus you can still catch shortens the wait if it's closer than the timetable says. The buses heading to your stop are drawn on the map and refreshed every 15 seconds
+- **Schedule fallback** — live positions can only ever shorten a wait, so when there are none the timetable's answer simply stands. The planner always uses the timetable that applies that day, Friday's included
 - **Stop browser** — tap any stop on the map to see which routes serve it and when the next bus comes
 - **Place search** — reach a destination you can't point at by searching its name (see below)
 
@@ -71,10 +71,10 @@ Tap the map (or use GPS) to pick a start and destination. The planner finds all 
 
 ### Yer Ara — Place Search
 
-Picking a destination used to mean tapping it on the map, which only works if you already know where it is. A search bar over the map removes that limit: type a venue, a shop, a street or a stop — *Container Hall*, *Migros*, *Kordon* — and the map flies there and drops a pin. The card that opens names the nearest bus stop with its distance and hands the point straight to the planner as **📍 Buradan başla** or **🏁 Buraya git**.
+Picking a destination used to mean tapping it on the map, which only works if you already know where it is. A search bar over the map removes that limit: type a venue, a shop, a street or a stop — *Container Hall*, *Migros*, *Kordon* — and the map flies there and drops a pin. The card that opens names the nearest bus stop with its distance and hands the point straight to the planner as **Buradan başla** or **Buraya git**.
 
-- **Two sources in one list** — saved places, bus stops and 6,400+ local businesses match instantly from a POI index bundled with the app, so this half works with **no network at all**; [Photon](https://photon.komoot.io/) adds the streets and addresses a POI extract has no concept of. Results are de-duplicated across the two, Turkish-folded so `kordon` finds *Kordon*, and ranked so a place actually named *Container Hall* beats a long company title that merely contains the word
-- **Why bundle an index instead of just geocoding** — OpenStreetMap, which every free geocoder indexes, does not have most Turkish businesses. *Container Hall Çanakkale* — a real venue 129 m from a bus stop — has **zero** matches in raw OSM across the entire Çanakkale bounding box, while [Overture Maps](https://overturemaps.org/) carries it at 0.99 confidence, because Overture merges Meta, Microsoft, Foursquare and AllThePlaces listings on top of OSM
+- **Two sources in one list** — saved places, bus stops and 6,800+ local businesses match instantly from a POI index bundled with the app, so this half works with **no network at all**; [Photon](https://photon.komoot.io/) adds the streets and addresses a POI extract has no concept of. Results are de-duplicated across the two, Turkish-folded so `kordon` finds *Kordon*, and ranked so a place actually named *Container Hall* beats a long company title that merely contains the word
+- **Why bundle an index instead of just geocoding** — OpenStreetMap, which every free geocoder indexes, does not have most Turkish businesses. *Container Hall Çanakkale* — a real venue 164 m from a bus stop — has **zero** matches in raw OSM across the entire Çanakkale bounding box, while [Overture Maps](https://overturemaps.org/) carries it at 0.99 confidence, because Overture merges Meta, Microsoft, Foursquare and AllThePlaces listings on top of OSM
 - **Kept honest** — crowd-sourced business data fails in two ways that need different answers. Listings nothing has confirmed in over a year are dropped automatically (3% of the extract, almost entirely Foursquare and Microsoft rows). Wrong coordinates on otherwise-current listings can't be filtered at all, so those are corrected by hand in a small overrides file that is re-applied on every monthly rebuild
 - **Restricted to the map area** — anything outside the Çanakkale bounding box is unroutable by the planner anyway, so it never appears
 - Google Places is deliberately not used: its terms tie results to a Google basemap, and a static site cannot hide an API key
@@ -88,25 +88,29 @@ Picking a destination used to mean tapping it on the map, which only works if yo
 
 ### Live Bus Tracker
 
-Draws the full route polyline on the map and shows all active buses with a route-colored marker, a heading arrow pointing toward the next stop, and the plate number on a colored pill below. Direction buttons switch between outbound and inbound. Auto-refreshes every 15 seconds.
+Draws the full route on the map with every active bus on it: a marker in the line's colour, an arrow for its heading, and its fleet number on a pill below. A list shows where each bus is and how many stops it has left, and buttons switch between the two directions. It refreshes every 15 seconds, and a position that has gone stale fades.
 
-Accessible from the **🚌 Canlı** button on any route card in the Seferler tab, or from a trip detail in the planner.
+Open it from the **Canlı** button on any route card in the Seferler tab, or from a stop's page.
 
 ![Live tracker](/assets/images/17hatsefer-tracker.webp)
 
 ---
 
-### Push Notifications
+### Yola Çık — Guided Trip
 
-Subscribe to arrival alerts from any trip detail. Notifications fire at **10, 5, and 2 stops away** — delivered through Google FCM / Apple APNs by a Cloudflare Worker, so they arrive even when the browser tab is backgrounded or the screen is off.
+Tap **Yola Çık** on any trip and the app takes you through it one step at a time: walk to the stop, wait, ride, change if you have to, walk to the door. The map shows only the part you're on. Steps move on by themselves as GPS sees you reach each stop, or you can tap through them.
+
+The arrival time keeps adjusting on the way. While you wait it follows the live bus coming to your stop, and once you're on board it follows how fast the stops are actually going by. The phone vibrates when your bus arrives and when it's time to get off, and the screen stays on throughout.
+
+![Trip detail with the Yola Çık button](/assets/images/17hatsefer-trip-detail.webp)
 
 ---
 
 ### Saved Locations & Quick Re-Pick
 
-Bookmark home, work, or any frequent spot. Saved locations appear in a dropdown next to the app title — tap 📍 or 🏁 to instantly set one as your origin or destination without touching the map.
+Bookmark home, work, or any frequent spot. Saved locations live under **Yerlerim** in the header, where a tap sets one as your start or destination without touching the map.
 
-The planner also remembers your last 5 destinations as a chip row, and a **⇄ Yön değiştir** button swaps origin and destination in place when both are set.
+The planner also remembers your last 5 destinations as a chip row, and a swap button switches start and destination in place when both are set.
 
 ---
 
@@ -118,9 +122,9 @@ A dedicated tab for finding and managing stops without touching the map.
 - **Favoriler** — star any stop to pin it to the top of the list, persisted across reloads
 - **Son açılanlar** — the last 5 stops you opened
 - **Yakındaki duraklar** — the 8 nearest stops when GPS is granted, each row showing its distance, with a graceful fallback when location is denied
-- **Route chips** — every stop row carries the kentkart route color badges that serve it, so you can pick the right stop at a glance
-- **Detail view** — tap a stop to see its routes with live status per direction (*durağa geldi*, *N durak uzaklıkta*, *aktif araç yok*, or a scheduled fallback), sorted with the closest approaching bus first
-- **📍 Haritada göster** drops a labelled pin for that exact stop on the planner map, and **🔗 Paylaş** generates a `?stop=<id>` deep-link via the native share sheet or clipboard so others can open the same stop directly
+- **Route chips** — every stop row carries the colour badges of the lines that serve it, so you can pick the right stop at a glance
+- **Detail view** — tap a stop to see each line's next bus there, per direction and soonest first: a live one with its distance in stops and minutes, or the next scheduled departure
+- **Haritada göster** drops a labelled pin for that exact stop on the planner map, and **Paylaş** generates a `?stop=<id>` deep-link via the native share sheet or clipboard so others can open the same stop directly
 
 ![Duraklar tab](/assets/images/17hatsefer-stops.webp)
 
@@ -128,18 +132,18 @@ A dedicated tab for finding and managing stops without touching the map.
 
 ### Offline Mode
 
-After a one-time tile download from Settings, the app keeps working without internet inside the Çanakkale region:
+After one visit, the app opens and plans without internet:
 
 - App shell, schedule data, and stop data are served from the service worker cache
-- Every OSM tile in the Çanakkale bounding box at zoom 13–16 is precached, so the map renders fully offline
+- Map tiles are kept as you browse, up to 3,000 of them, so places you've already looked at still render. Tiles you never opened aren't there: OpenStreetMap's tile policy rules out downloading the whole city up front
 - Trip planning against the cached schedule, stop browsing, and route exploration all work without network
-- Live kentkart bus positions still require network — a "Çevrimdışı" badge appears in the header when the API is unreachable
+- Live bus positions, street addresses in search and real walking routes still need a connection. Without one, waits come from the timetable and walks from straight-line distance
 
 ---
 
 ### Settings
 
-A gear icon in the header opens a settings screen with theme (dark / light / follow system), walking radius and walking speed sliders that drive the ETA math, the offline map download button with live progress, and data-management controls for saved locations, recent destinations, and the onboarding card.
+A gear icon in the header opens a settings screen with language (Turkish or English), theme (dark / light / follow system), walking radius and walking speed sliders that drive the ETA math, and data-management controls for saved locations, recent destinations, and the onboarding card.
 
 ---
 
@@ -147,14 +151,13 @@ A gear icon in the header opens a settings screen with theme (dark / light / fol
 
 ### High-level runtime flow
 
-1. **GitHub Actions** runs hourly, downloading every PDF timetable the municipality publishes — regular weekday and weekend plus any special-day PDFs. The workflow fast-skips when the source hasn't changed since the last run.
-2. A Node.js script parses the PDFs with pdf.js (server-side), extracts departure times per route and direction using column-based coordinate matching, and writes `data/schedule.json`.
-3. A second script fetches all kentkart route, stop, and path data and writes `data/stops.json`, stripping the live bus positions (which change every minute) so the file stays cacheable.
-4. **A separate monthly workflow** downloads an [Overture Maps](https://overturemaps.org/) POI extract clipped to the Çanakkale bounding box, filters it by confidence and freshness, applies hand corrections, and writes `data/places.json` — the index behind the map's place search. Monthly rather than hourly because Overture cuts one release a month.
-5. All three JSON files are committed to the repository and served as static assets via GitHub Pages.
-6. **The browser app** fetches the schedule and stop files on first load, and the POI index lazily on the first search. A service worker caches the app shell, the JSON data, and OSM tiles so the app keeps working without network.
-7. Live bus positions are fetched directly from the kentkart API by the browser on demand (trip planner, live tracker, stop panel) — no proxy needed.
-8. **The Cloudflare Worker** polls kentkart every minute for subscribed routes and sends Web Push notifications when the target bus is approaching.
+1. **GitHub Actions** runs a builder several times a day (on an hourly schedule that GitHub often runs late), in plain Node.js with no dependencies. It reads the municipality's transit site: one network API with every line, stop and route shape, and one page per line with its timetables.
+2. The builder checks that the pages look the way it expects, matches each timetable to the direction it belongs to, and writes `data/stops.json` and `data/schedule.json`. Files are only rewritten when their content changes.
+3. **If a source fails, the last good data stays.** A line whose page breaks keeps its previous timetable while the others update, the app shows a warning, and a GitHub issue is opened for it.
+4. **A separate monthly workflow** downloads an [Overture Maps](https://overturemaps.org/) POI extract clipped to the Çanakkale bounding box, filters it by confidence and freshness, applies hand corrections, and writes `data/places.json` — the index behind the map's place search. Monthly because Overture cuts one release a month.
+5. All of these files are committed to the repository and served as static assets via GitHub Pages.
+6. **The browser app** fetches the schedule and stop files on first load, and the POI index lazily on the first search. A service worker caches the app shell, the JSON data, and the map tiles you view so the app keeps working without network.
+7. **Live bus positions** come from the municipality's vehicle API. It doesn't allow other sites to read it from a browser, so a small Cloudflare Worker relays that one endpoint and caches each line for 10 seconds. Everyone watching a line shares one request to the city's server.
 
 ---
 
@@ -166,20 +169,21 @@ sequenceDiagram
     participant Browser as Browser (index.html)
     participant GHPages as GitHub Pages
     participant Valhalla as Valhalla
-    participant Kentkart as Kentkart API
+    participant Worker as Cloudflare Worker
 
     User->>Browser: Open app
     Browser->>GHPages: GET data/schedule.json
-    GHPages-->>Browser: All published schedules + route colors
+    GHPages-->>Browser: Timetables for every line
     Browser->>GHPages: GET data/stops.json
     GHPages-->>Browser: Routes, stop coords, path polylines
 
     User->>Browser: Tap map origin + destination
     Browser->>Valhalla: Pedestrian distance matrix (origin/dest ↔ nearby stops)
     Valhalla-->>Browser: Real on-foot walk distances
-    Browser->>Browser: Build direct + 1-transfer trips, rank by ETA
-    Browser->>Kentkart: GET /pathInfo for each candidate route
-    Kentkart-->>Browser: Live bus positions
+    Browser->>Browser: Build direct + 1-transfer trips from the timetable
+    Browser->>Worker: Live buses for the candidate lines (one request)
+    Worker-->>Browser: Bus positions
+    Browser->>Browser: Shorten waits where a bus is closer, rank by ETA
     Browser->>Valhalla: Car route (taxi estimate)
     Valhalla-->>Browser: Distance + time
     Browser-->>User: Ranked trip list + taxi card
@@ -187,29 +191,25 @@ sequenceDiagram
 
 ---
 
-### Sequence diagram — push notifications
+### Sequence diagram — live positions
 
 <div class="mermaid">
 sequenceDiagram
-    participant User
     participant Browser
-    participant SW as Service Worker
     participant Worker as Cloudflare Worker
-    participant Kentkart as Kentkart API
-    participant FCM as FCM / APNs
+    participant City as Municipality's vehicle API
 
-    User->>Browser: Tap Bildir on trip detail
-    Browser->>SW: Subscribe (VAPID Web Push)
-    SW-->>Browser: PushSubscription object
-    Browser->>Worker: POST /subscribe {subscription, routeCode, stopId, direction}
-    Worker->>Worker: Store in KV (all_subs JSON blob)
-
-    loop Every 60 seconds (Cloudflare Cron)
-        Worker->>Kentkart: GET /pathInfo for each subscribed route
-        Kentkart-->>Worker: busList with stop positions
-        Worker->>Worker: Check stops remaining for each subscriber
-        Worker->>FCM: Web Push at 10, 5, 2 stops away
-        FCM-->>User: Push notification 🔔
+    loop Every 15 seconds, for the lines on screen
+        Browser->>Worker: GET /api/araclar?hatlar=c1,c9
+        alt Answer under 10 s old
+            Worker-->>Browser: Cached positions
+        else Older, or none (a copy under a minute old is sent meanwhile)
+            Worker->>City: GET one line's vehicles
+            Note over Worker,City: No answer in 1.5 s: ask again alongside
+            City-->>Worker: Position, heading and direction of each bus
+            Worker-->>Browser: Positions + when they were read
+        end
+        Browser->>Browser: Place each bus on its route, estimate minutes to your stop
     end
 </div>
 
@@ -219,25 +219,22 @@ sequenceDiagram
 
 <div class="mermaid">
 flowchart TD
-    A["Hourly cron (fast-skip if unchanged)"] --> B["fetch-schedule.mjs"]
-    B --> C["Fetch municipality HTML page"]
-    C --> D["Classify every PDF link by date + kind"]
-    D --> E["Download every non-ignored PDF"]
-    E --> F["pdf.js: extract text items with X/Y coordinates"]
-    F --> G["Group items into Y-band rows per route table"]
-    G --> H["Detect KALKIŞ columns by X position"]
-    H --> I["Assign times by column (±20pt tolerance)"]
-    I --> J["Filter ÖĞRENCI / DOSYA routes"]
-    J --> K["data/schedule.json — schedules[] array"]
+    A["Hourly cron<br/>(GitHub runs it every few hours)"] --> B["fetch-transit.mjs"]
+    B --> C["Network API<br/>lines, stops, route shapes"]
+    B --> D["One page per line<br/>its timetables"]
+    C --> E{"Shape as expected?"}
+    D --> E
+    E -->|yes| F["Match each timetable to a direction<br/>by the stops its columns name"]
+    E -->|no| G["Keep the last good data,<br/>warn in the app, open an issue"]
+    F --> H["Estimate minutes between stops<br/>from the timed ones"]
+    H --> K["data/schedule.json"]
+    H --> P["data/stops.json"]
+    G --> S1["data/schedule-status.json"]
+    F --> S1
 
-    A --> L["fetch-stops.mjs"]
-    L --> M["GET kentkart /nearest/find — route list"]
-    M --> N["GET /pathInfo × routes × 2 directions"]
-    N --> O["Strip busList (live data, not cacheable)"]
-    O --> P["data/stops.json"]
-
-    K --> Q["git commit && git push"]
+    K --> Q["git commit && git push<br/>only if something changed"]
     P --> Q
+    S1 --> Q
 
     R["Monthly cron"] --> S["overturemaps download<br/>(bbox from core.js)"]
     S --> T["build-places.mjs"]
@@ -251,7 +248,9 @@ flowchart TD
     style A fill:#1a3a5c,stroke:#4a90d9,color:#fff
     style K fill:#166534,stroke:#4ade80,color:#fff
     style P fill:#166534,stroke:#4ade80,color:#fff
+    style S1 fill:#166534,stroke:#4ade80,color:#fff
     style Q fill:#166534,stroke:#4ade80,color:#fff
+    style G fill:#7f1d1d,stroke:#ef4444,color:#fff
     style R fill:#1a3a5c,stroke:#4a90d9,color:#fff
     style Y fill:#166534,stroke:#4ade80,color:#fff
     style Z fill:#166534,stroke:#4ade80,color:#fff
@@ -266,29 +265,29 @@ flowchart TD
 | Component | Where it runs | Purpose |
 |-----------|--------------|---------|
 | `index.html` | Browser | Markup and CSS — the app's shell |
-| `ui.js` | Browser | DOM, Leaflet, localStorage, push, offline — everything that touches the browser |
+| `ui.js` | Browser | DOM, Leaflet, localStorage, offline — everything that touches the browser |
 | `core.js` | Browser / Node | Headless logic: trip planning, schedules, guided steps, taxi, i18n. No DOM, no Leaflet, so it is importable on its own and CI-enforced to stay that way |
-| `sw.js` | Browser (Service Worker) | Web Push delivery + offline cache (app shell, JSON, OSM tiles) |
-| `data/schedule.json` | GitHub Pages (static) | Parsed timetables + kentkart route colors, rebuilt hourly |
-| `data/stops.json` | GitHub Pages (static) | All stops, route paths, kentkart route metadata, rebuilt hourly |
-| `data/places.json` | GitHub Pages (static) | POI index behind the map search — ~6,400 places plus geocoder deny rules, rebuilt monthly |
+| `sw.js` | Browser (Service Worker) | Offline cache (app shell, JSON, the OSM tiles you view) |
+| `data/schedule.json` | GitHub Pages (static) | Timetables per kind of day, checked several times a day |
+| `data/stops.json` | GitHub Pages (static) | Lines, stops and route shapes, checked several times a day |
+| `data/schedule-status.json` | GitHub Pages (static) | What was checked, when, and what failed — drives the app's warning |
+| `data/segment-times.json` | GitHub Pages (static) | Stop-to-stop travel times recorded from real buses until November 2026, by hour and kind of day |
+| `data/places.json` | GitHub Pages (static) | POI index behind the map search — ~6,900 places plus geocoder deny rules, rebuilt monthly |
 | `data/places-overrides.json` | Repository | Hand corrections (drop / fix / add) re-applied over the POI extract on every rebuild |
-| `scripts/fetch-schedule.mjs` | GitHub Actions (Node.js) | PDF download + parsing → schedule.json |
-| `scripts/fetch-stops.mjs` | GitHub Actions (Node.js) | Kentkart bulk fetch → stops.json |
+| `scripts/fetch-transit.mjs` | GitHub Actions (Node.js) | The municipality's network + line pages → schedule.json, stops.json |
 | `scripts/build-places.mjs` | GitHub Actions (Node.js) | Overture extract → filtered, corrected places.json |
-| `worker/index.js` | Cloudflare Workers | Push notification delivery — cron trigger, KV subscription storage |
+| `live-proxy/worker.js` | Cloudflare Workers | Relays the live bus positions, with a 10-second cache |
 
 ---
 
-### PDF parsing detail
+### Reading the timetables
 
-The municipality publishes timetables as PDFs with multi-column tables. The parser uses pdf.js in Node to extract all text items with their X/Y pixel coordinates, then:
+The app used to parse the municipality's PDF timetables. The city's new transit site made that unnecessary: each line's page carries its timetables as data, though not in the shape a planner needs.
 
-1. Groups items into rows by Y-coordinate (5pt bucket)
-2. Identifies route headers matching `Ç\d+`, `ÇT\d+`, `\d+[ÇGK]`, or `960`
-3. Finds `KALKIŞ`/`HAREKET` column headers to locate departure columns
-4. Assigns `HH:MM` times to direction 0 or 1 based on whether their X falls within **±20pt of a departure column X** — arrival (`VARIŞ`) columns are excluded automatically since they have no `KALKIŞ` marker
-5. Filters out student (`ÖĞRENCİ`) and file-header (`DOSYA`) false positives
+1. Each table times a few named stops, not all of them. It's matched to the route direction whose stops its columns follow, so a line's times always belong to the way it runs.
+2. Trip notes such as "…'dan hareket: 07:20" or "… kadar gider" become trips that start or end partway along the line.
+3. The stops between two timed ones get their share of the gap by distance. That gives every stop on the line an estimated arrival time.
+4. Anything unexpected — an unknown kind of day, columns and times that don't line up, an impossible clock time — fails that line loudly instead of publishing an empty timetable.
 
 ---
 
@@ -303,56 +302,52 @@ The municipality publishes timetables as PDFs with multi-column tables. The pars
       "id": "weekday",
       "label": "Hafta İçi",
       "kind": "weekday",
-      "dates": ["05-20"],
-      "year": null,
+      "dates": [],
       "effectiveFrom": null,
-      "url": "https://ulasim.canakkale.bel.tr/...",
       "routes": {
-        "Ç2 ESENLER": {
-          "name": "Ç2 ESENLER ÜNİVERSİTE",
-          "dir0": { "label": "ÜNİVERSİTE KALKIŞ", "times": ["06:30", "07:00", "..."] },
-          "dir1": { "label": "ESENLER KALKIŞ",    "times": ["06:45", "07:15", "..."] }
+        "Ç1": {
+          "name": "Gazi Meclisi – Terzioğlu Kampüs",
+          "slug": "c1",
+          "dir0": { "label": "Hüseyin Elbi Yurt", "times": ["07:00", "07:40", "..."] },
+          "dir1": { "label": "Gazi Meclisi",      "times": ["07:00", "07:30", "..."] }
         }
       }
     },
     {
-      "id": "arefe-05-26",
-      "label": "26 Mayıs Arefe",
-      "kind": "special",
-      "dates": ["05-26"],
-      "year": null,
-      "effectiveFrom": null,
-      "url": "https://ulasim.canakkale.bel.tr/...",
+      "id": "recurring-cuma",
+      "label": "CUMA",
+      "kind": "recurring",
+      "weekdays": [5],
       "routes": { "...": "same shape as weekday.routes" }
     }
   ],
-  "routes": [ { "displayRouteCode": "Ç2", "routeColor": "e63946", "name": "..." } ],
-  "fetchedAt": 1747612800000
+  "routes": [ { "displayRouteCode": "Ç1", "slug": "c1", "routeColor": "2563EB", "name": "..." } ],
+  "fetchedAt": 1798486177375
 }
 ```
 
-The `kind` is one of `weekday`, `weekend`, `special`, `effective-weekday`, `effective-weekend`. The browser picks the active schedule from this array based on today's Istanbul-local date: dated specials win over the weekday/weekend fallback, and `effective-*` entries take over from their `effectiveFrom` date onward.
+The browser picks the timetable for the day from this array, on Çanakkale's clock. A `recurring` entry, such as Friday's, replaces the weekday times of the lines it lists; the other lines keep their weekday ones.
 
 #### stops.json
 
 ```json
 {
-  "routes": [ { "displayRouteCode": "Ç2", "routeColor": "e63946" } ],
+  "routes": [ { "displayRouteCode": "Ç1", "routeColor": "2563EB" } ],
   "paths": [
     {
       "path": {
-        "displayRouteCode": "Ç2",
+        "displayRouteCode": "Ç1",
         "direction": "0",
-        "headSign": "Ç-2 ÜNİVERSİTE-ESENLER",
-        "pointList": [ { "seq": "1", "lat": "40.152", "lng": "26.410" } ],
-        "busStopList": [ { "stopId": "1234", "stopName": "Üniversite", "lat": "40.152", "lng": "26.410", "seq": "1" } ]
+        "headSign": "Elbi KYK → Gazimeclisi",
+        "pointList": [ { "seq": "1", "lat": 40.11135, "lng": 26.43129 } ],
+        "busStopList": [ { "seq": "1", "stopId": "449", "stopName": "Elbi KYK", "lat": 40.11127, "lng": 26.43102, "arrival_offset": 0 } ]
       },
-      "route": { "displayRouteCode": "Ç2", "routeColor": "e63946" }
+      "route": { "displayRouteCode": "Ç1", "routeColor": "2563EB" }
     }
   ],
-  "stops": [ ["1234", { "stopId": "1234", "stopName": "Üniversite", "lat": 40.152, "lng": 26.41 }] ],
-  "stopToRoutes": [ ["1234", [ { "routeCode": "Ç2", "direction": "0", "seq": 1 } ]] ],
-  "fetchedAt": 1747612800000
+  "stops": [ ["449", { "stopId": "449", "stopName": "Elbi KYK", "lat": 40.11127, "lng": 26.43102 }] ],
+  "stopToRoutes": [ ["449", [ { "routeCode": "Ç1", "direction": "0", "seq": 1 } ]] ],
+  "fetchedAt": 1797800630769
 }
 ```
 
@@ -365,11 +360,13 @@ direct   ETA = walkToBoard + wait + ride + walkToDest
 transfer ETA = walkToBoard + wait1 + ride1 + transferWalk + wait2 + ride2 + walkToDest
 
 walkToBoard / walkToDest = Valhalla pedestrian distance / walkingSpeed
-wait                     = live: stopsAway × minsPerStop
-                           schedule: minsUntilNextDeparture (evaluated at your arrival at the stop)
-ride                     = stopsFromBoardToAlight × minsPerStop
+wait                     = minutes until the next scheduled bus reaches the stop, counted from
+                           when you get there — or less, if a live bus you can catch is closer
+ride                     = sum of the stop-to-stop times between boarding and alighting
 transferWalk             = straight-line distance between the two transfer stops / walkingSpeed
 ```
+
+The stop-to-stop times come from real buses recorded until November 2026, adjusted for the hour and the kind of day, on the route directions where they beat the timetable. The rest use the times estimated from the timetable.
 
 Walking distances come from Valhalla pedestrian routing — a stop counts as reachable only if its real on-foot distance fits your walking radius, computed in a couple of distance-matrix calls per plan. Direct and transfer trips are ranked together by ETA, with a small penalty on transfers so a change of bus has to genuinely save time to outrank a single bus. When nothing fits the walking radius, the planner falls back to longer-walk options, flagged as such. Each result list also carries a taxi estimate from Valhalla's shortest-path car route priced against the Çanakkale tariff.
 
@@ -381,12 +378,11 @@ Walking distances come from Valhalla pedestrian routing — a stop counts as rea
 |-------|------------------|
 | Maps | [Leaflet 1.9](https://leafletjs.com/) + OpenStreetMap tiles, canvas renderer |
 | Routing | [Valhalla](https://valhalla.openstreetmap.org/) — pedestrian distance-matrix for trip walks, shortest-path car route for the taxi estimate |
-| PDF parsing | [pdf.js](https://mozilla.github.io/pdf.js/) (Node.js, server-side in CI) |
-| Live bus data | [Kentkart](https://kentkart.com) public API |
+| Timetables, lines and stops | [The municipality's transit site](https://ulasim.canakkale.bel.tr/hatlar), read by the scheduled builder |
+| Live bus data | The municipality's vehicle API, relayed by [Cloudflare Workers](https://workers.cloudflare.com/) |
 | Place search | [Overture Maps](https://overturemaps.org/) POI extract bundled as static JSON, plus [Photon](https://photon.komoot.io/) for live street/address geocoding |
-| Push notifications | Web Push (RFC 8030 / 8291 / 8292) via [Cloudflare Workers](https://workers.cloudflare.com/) |
-| Offline | Service worker — precached app shell, stale-while-revalidate JSON, cache-first OSM tiles |
-| CI/CD | GitHub Actions — hourly cron, commits JSON to repo |
+| Offline | Service worker — precached app shell, stale-while-revalidate JSON, OSM tiles kept as you browse |
+| CI/CD | GitHub Actions — scheduled builds, commits JSON to repo |
 | Hosting | GitHub Pages |
 | Runtime dependencies | **None** — no frameworks, no build step |
 
@@ -397,14 +393,14 @@ Walking distances come from Valhalla pedestrian routing — a stop counts as rea
 The app runs entirely on free tiers:
 
 - **GitHub Pages** — hosts the static files including the pre-built JSON data
-- **GitHub Actions** — rebuilds schedule and stop data hourly with fast-skip when nothing has changed (a few minutes of compute per day), and the POI index monthly
-- **Cloudflare Workers** — push notification delivery (free tier: 100k requests/day, 1k KV ops/day)
+- **GitHub Actions** — checks the timetables and stops several times a day and commits only when something changed, and rebuilds the POI index monthly
+- **Cloudflare Workers** — relays the live bus positions (free tier: 100k requests/day)
 
 To deploy your own instance:
 
 1. Fork the repository
 2. Enable GitHub Pages (source: `main` branch, root)
-3. Create a Cloudflare Worker, set `VAPID_PUBLIC`, `VAPID_PRIVATE`, `VAPID_SUBJECT` secrets and a KV namespace bound as `BUS_SUBS`
-4. Update `WORKER_URL` in `index.html` to your Worker's URL and `VAPID_PUBLIC_KEY` to match
+3. For live buses, set your site in `ALLOWED_ORIGINS` and your own domain in `routes` (or remove that line) in `live-proxy/wrangler.toml`, then run `npx wrangler deploy` in that folder
+4. Point `LIVE_API_BASE` in `core.js` at your worker, or set it to an empty string to run on timetables alone
 
-The GitHub Actions workflow triggers automatically every hour and commits updated JSON files when the source has changed.
+The GitHub Actions workflow then runs on its own schedule and commits updated JSON files when the source has changed.

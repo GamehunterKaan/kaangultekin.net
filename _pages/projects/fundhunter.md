@@ -324,7 +324,7 @@ flowchart TD
 
 ## Architecture
 
-Deliberately the same shape as [Çanakkale Hat & Sefer]({{ '/projects/canakkale-hat-sefer/' | relative_url }}): plain ES modules, no bundler, GitHub Pages.
+Deliberately the same shape as [17HatSefer]({{ '/projects/canakkale-hat-sefer/' | relative_url }}): plain ES modules, no bundler, GitHub Pages.
 
 | Component | Where it runs | Purpose |
 |-----------|--------------|---------|

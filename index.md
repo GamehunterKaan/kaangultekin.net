@@ -161,8 +161,8 @@ description: >
         <h3 class="card__title">FundHunter and the bus app</h3>
         <p class="card__body">
           Both are live and still get regular commits. Their data refreshes on
-          its own, every day for FundHunter and every hour for the Çanakkale bus
-          timetables.
+          its own, every day for FundHunter and several times a day for the
+          Çanakkale bus timetables.
         </p>
       </div>
     </div>
