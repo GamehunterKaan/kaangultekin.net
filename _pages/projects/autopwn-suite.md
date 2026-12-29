@@ -41,9 +41,9 @@ Then it went quiet for a while. 2023 has no commits at all, and in 2024 I
 mostly kept it alive after NIST retired the old NVD API. It came back in
 stages: a daemon mode and a Linux installer in late 2025, the web dashboard in
 spring 2026, and then October 2026, when I shipped nine releases in one month.
-The seven since then were mostly fixes, a good part of them from other
-contributors. This page describes 2.13.1 and the redesigned
-dashboard that follows it.
+Most of the eight since then were fixes, a good part of them from other
+contributors. The latest, 2.14, brought a redesigned dashboard, and it is the
+version this page describes.
 
 ## What it does
 
@@ -176,7 +176,8 @@ starting a scan, its progress, the raw output, the host you picked and the
 overall exposure all fit on one screen. You can drive it from the keyboard: a
 number jumps to its pane, `/` filters, `n` starts a new scan, `z` enlarges the
 pane you're in and `?` lists every key. On a phone the panes stack. The redesign
-ships with the release after 2.13.1.
+shipped in 2.14. Since then the scan output, error messages, notifications and
+PDF reports also follow the dashboard's language, English or Turkish.
 
 <figure>
   <img src="/assets/images/autopwn-suite-dashboard.webp" alt="The main screen of the AutoPWN Suite dashboard during a network scan, with panes for the new scan, the hosts, the output, the selected host and the exposure" loading="lazy">
@@ -229,9 +230,9 @@ and 2.6.1 fixed it the next day.
 
 The review produced 21 advisories in all. Every one is written up in public
 with the affected versions, the impact, how to mitigate it, and once it's
-fixed, the release that fixed it. Five more have been added since, two of them
-about websites that could end a scan early, and all 26 are fixed. Some of what
-changed because of the review:
+fixed, the release that fixed it. Eight more have been added since, two of them
+about websites that could end a scan early and three about the install scripts,
+and all 29 are fixed. Some of what changed because of the review:
 
 - The dashboard requires a login. On first start it creates an `admin` account
   with a random password, prints it once and stores only a scrypt hash.
@@ -285,6 +286,7 @@ Gold, the highest level, and all three OpenSSF Baseline levels.
 | 24&nbsp;Dec&nbsp;2026 | 2.12 | JSON and SARIF reports, and command line flags that win over the config file |
 | 27&nbsp;Dec&nbsp;2026 | 2.13 | Notifications for web findings, and scans that carry on after one target fails |
 | 27&nbsp;Dec&nbsp;2026 | 2.13.1 | The Docker image on Alpine, and host discovery that waits for slow devices such as phones |
+| 29&nbsp;Dec&nbsp;2026 | 2.14 | The redesigned dashboard, scan output and reports in its language, and three security fixes in the install scripts |
 
 The full notes are in the
 [changelog](https://github.com/GamehunterKaan/AutoPWN-Suite/blob/main/CHANGELOG.md),
