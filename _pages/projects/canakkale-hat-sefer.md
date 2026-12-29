@@ -19,6 +19,14 @@ excerpt: >
   A bus app for Çanakkale, the city I live in: live tracking, trip planning, timetables and push notifications. It's a static site — no app store, no backend, no framework.
 ---
 
+<figure>
+  <video controls playsinline preload="none" width="1920" height="1080" poster="/assets/images/17hatsefer-film-poster.webp" aria-label="17HatSefer film, 60 seconds, with music and no speech: live buses, the timetables, the trip planner and step-by-step guidance, until your bus arrives">
+    <source src="/assets/videos/17hatsefer-film.mp4" type="video/mp4">
+    <a href="/assets/videos/17hatsefer-film.mp4">Watch the 17HatSefer film</a>
+  </video>
+  <figcaption>One minute, one bus (60 seconds, with sound). The map, lines and timetables are real; the 3D city was made for the film.</figcaption>
+</figure>
+
 ## Introduction
 
 Çanakkale's municipal bus system has no official app. Passengers rely on a seasonal PDF timetable buried on the municipality website, with no way to know where a bus actually is, which bus to take between two points, or when to expect the next one.
