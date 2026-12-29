@@ -5,7 +5,7 @@ permalink: /projects/fundhunter/
 use_mermaid: true
 order: 2
 card_description: >
-  Every investment fund in Türkiye and what it actually holds: 2,063 funds and
+  Every investment fund in Türkiye and what it actually holds: 2,016 funds and
   648 Borsa İstanbul listings, read out of their monthly filings. Runs entirely
   in the browser.
 header:
@@ -16,14 +16,22 @@ header:
     - label: "<i class='fas fa-arrow-up-right-from-square'></i> Open FundHunter"
       url: "https://fundhunter.kaangultekin.net/"
 excerpt: >
-  Every investment fund in Türkiye, and what they actually hold. 2,063 funds and 648 Borsa İstanbul listings — composition, returns, risk and ownership — filtered entirely in the browser. No backend, no build step.
+  Every investment fund in Türkiye, and what they actually hold. 2,016 funds and 648 Borsa İstanbul listings — composition, returns, risk and ownership — filtered entirely in the browser. No backend, no build step.
 ---
+
+<figure>
+  <video controls playsinline preload="none" width="1920" height="1080" poster="/assets/images/fundhunter-film-poster.webp" aria-label="FundHunter film, 70 seconds, with music and no speech: every fund as a glass bar in a 3D city, what the funds hold, who owns each share, ten market falls, and a search that narrows 2,016 funds to 159">
+    <source src="/assets/videos/fundhunter-film.mp4" type="video/mp4">
+    <a href="/assets/videos/fundhunter-film.mp4">Watch the FundHunter film</a>
+  </video>
+  <figcaption>The Hunt (70 seconds, with sound). Every bar is a real fund, coloured by what it holds; the figures are from 29 December 2026.</figcaption>
+</figure>
 
 ## Introduction
 
 TEFAS publishes the data on every Turkish investment fund. It just makes it very hard to *compare*. The question a saver actually has — "which funds are worth buying, and what am I really exposed to?" — needs composition, cost, risk and a benchmark side by side, and the official site puts none of them there.
 
-**FundHunter** is a static, serverless site over the entire buyable TEFAS universe: **2,063 funds**, mutual (YAT) and exchange-traded (BYF), plus all **648 Borsa İstanbul listings** alongside them. Every fund's portfolio composition, price history, returns and risk; every company's statements and who owns it. Everything filtered and searched in the browser.
+**FundHunter** is a static, serverless site over the entire buyable TEFAS universe: **2,016 funds**, mutual (YAT) and exchange-traded (BYF), plus all **648 Borsa İstanbul listings** alongside them. Every fund's portfolio composition, price history, returns and risk; every company's statements and who owns it. Everything filtered and searched in the browser.
 
 Data refreshes daily via GitHub Actions and is committed as JSON. There is no backend and no build step. The only runtime dependency is the live-quote feed behind the market tape, and the page falls back to committed closes without it.
 
@@ -52,7 +60,7 @@ The list is what a saver can actually buy, and that boundary is drawn deliberate
 | **Money in this week** | the seven-day net flow ranking, in either direction |
 | **What you follow** | a month of each starred fund, one chart per fund |
 | **Your funds** | the same funds as rows, over the money-market hurdle |
-| **Portfolio overlap** | whether two funds you hold are the same fund |
+| **Since your last visit** | what the funds you follow did while you were away |
 | **Themes today** | what each line of business did, weighted by market value |
 | **Movers today** | the best and worst of the BIST 100 |
 | **Trending** | the sectors and shares that have been going up over the past week |
@@ -67,7 +75,7 @@ One market scan covers the whole page: Borsa İstanbul comes back whole in a sin
 
 ### The fund list
 
-Masthead → market tape → a short rail of funds taking in money → toolbar → table. **BIST 100, the dollar, the euro and gram gold are live**, polled every 60 seconds. The money-market index on the tape is deliberately *not* live and cannot be — it is derived from TEFAS fund NAVs, which are daily and a day behind. It rides the tape anyway, marked *ölçüt*: it is not a market, it is the thing that beat four fifths of the funds in the table.
+Masthead → market tape → a short rail of funds taking in money → toolbar → table. **BIST 100, the dollar, the euro and gram gold are live**, polled every 60 seconds. The money-market index on the tape is deliberately *not* live and cannot be — it is derived from TEFAS fund NAVs, which are daily and a day behind. It rides the tape anyway, marked *ölçüt*: it is not a market, it is the thing that beat nine in ten of the funds in the table.
 
 Filters live behind a button, but their **state does not** — every active filter is a named, removable chip with a count on the button, so a narrowed list can never be mistaken for the full universe.
 
@@ -77,7 +85,7 @@ Filters live behind a button, but their **state does not** — every active filt
 
 ### The fund page
 
-Price against five benchmarks indexed to 100, the asset-class donut, and then — behind tabs — returns, risk, and the full portfolio.
+Price against four benchmarks indexed to 100, the asset-class donut, and then — behind tabs — returns, risk, and the full portfolio.
 
 <p>
   <img src="/assets/images/fundhunter-fund-page.webp" width="49%" alt="Fund page showing price against benchmarks and the asset-class donut">
@@ -92,9 +100,9 @@ The holdings table is the part TEFAS cannot give you. TEFAS says a fund is 37% p
 
 Every return on this site is measured over a window the market spent mostly rising. That flatters everyone. This measures the other thing: **what happened to your money the last ten times BIST fell.**
 
-`crashEpisodes()` cuts the BIST 100 series into declines of **10% or more, from a local high to the low that follows it**, over the last three years — ten of them, from a 4-day 16.7% drop in March 2025 to a 42-day 12.0% slide in early 2026.
+`crashEpisodes()` cuts the BIST 100 series into declines of **10% or more, from a local high to the low that follows it**, over the last three years — ten of them, from a 4-day 16.7% drop in March 2025 to a 63-day 26.5% slide that ended in October 2026.
 
-This is deliberately **not** the textbook drawdown, which runs from a peak until that peak is regained. That definition merges separate crashes into one long underwater stretch: BIST's July 2024 high was not reclaimed until August 2025, which swallows the March 2025 crash — the deepest of the three years — whole. Here a fall ends when the index rebounds 5% off its low.
+This is deliberately **not** the textbook drawdown, which runs from a peak until that peak is regained. That definition merges separate crashes into one long underwater stretch: BIST's July 2024 high was not reclaimed until August 2025, which swallows the March 2025 crash — the second deepest of the three years — whole. Here a fall ends when the index rebounds 5% off its low.
 
 **`spared` is the share of the fall the fund's holders were spared**, and the whole scale is readable:
 
@@ -105,15 +113,15 @@ This is deliberately **not** the textbook drawdown, which runs from a peak until
 | **> 100** | made money the market did not |
 | **< 0** | fell further than the index |
 
-Six BIST 30 index trackers land at 1, 2, 2, 3, 4 and 5 — which is the calibration check, since tracking the index is exactly what avoiding none of its fall looks like.
+The six BIST 30 index trackers that lived through all ten land at 2, 2, 3, 4, 6 and 8 — which is the calibration check, since tracking the index is exactly what avoiding none of its fall looks like.
 
-![Speculative-board exposure and crash protection on a fund page](/assets/images/fundhunter-crash.webp)
+![Speculative-share exposure and crash protection on a fund page](/assets/images/fundhunter-crash.webp)
 
-**2,008 of 2,063 funds are measured** — 99.7% of the industry's money — and 1,116 lived through all ten falls. A fund needs **two** falls to get a figure; one is an anecdote.
+**1,974 of 2,016 funds are measured** — 99.5% of the industry's money — and 1,242 lived through all ten falls. A fund needs **two** falls to get a figure; one is an anecdote.
 
 ---
 
-### Speculative boards
+### Speculative shares
 
 *Tahta* is Turkish market slang for a share whose price board a small group can move at will. **Nothing in any dataset can prove that anyone did**, and this does not try to. What it measures is not conduct but condition, from six figures the exchange itself publishes:
 
@@ -124,11 +132,11 @@ Six BIST 30 index trackers land at 1, 2, 2, 3, 4 and 5 — which is the calibrat
 | One fund holds a large stake | a single fund holds ≥5% of the whole company |
 | No earnings behind the price | the company loses money, or P/E ≥ 100 |
 | Far above book value | P/B ≥ 10 |
-| Violent daily moves | monthly volatility ≥ 8%, twice the exchange's median |
+| Violent daily moves | monthly volatility ≥ 8%, nearly twice the exchange's median |
 
-**The run-up is required.** A thin, loss-making, closely-held company whose price has not moved is an illiquid company, not a board being worked — and saying otherwise about a real business would be both wrong and unfair. Three conditions including that one is the bar; **25 of 624 companies** clear it.
+**Any three of the six is the bar**, and **16 of 624 companies** clear it. The run-up used to be required on top of two others, and that missed the clearest case: a company with a quarter of its shares trading, at 134× earnings and 44× book, whose run had happened just outside both windows. The bar is not two, because at two the list fills with large, ordinary companies and the flag says nothing except that the exchange is expensive.
 
-A share page can show the conditions. **Only this project can tell you that two thirds of a fund you might buy is in shares like that**, because that needs every filing at once.
+A share page can show the conditions. **Only this project can tell you how much of a fund you might buy is in shares like that**, because that needs every filing at once.
 
 ---
 
@@ -173,13 +181,13 @@ Concentration is published as a count, not an index: the number of equal-sized p
 
 ### Portfolio overlap
 
-**The panel no fund page can ever draw**, because it needs every fund's filing at once. Two funds sharing most of their portfolio are one position wearing two names, and someone holding both believes they have diversified.
+**The panel no fund page can ever draw**, because it needs every fund's filing at once. It sits on the portfolio page and compares the funds you own. Two funds sharing most of their portfolio are one position wearing two names, and someone holding both believes they have diversified.
 
 ![Two funds overlapping 81%, and the positions that account for it](/assets/images/fundhunter-overlap.webp)
 
 The measure is the **sum of the smaller weight wherever both hold the same thing** — two funds each 40% in a share overlap 40 points there; one at 40% and one at 5% overlap 5. That is the amount of the pair which is not a second position at all, and it runs 0 to 100 the way a reader expects. Not correlation, which two funds holding entirely different banks would score high on and which says nothing about owning the same shares twice.
 
-The median pair overlaps **nothing at all**, so on most watchlists this draws one line saying the funds do not repeat each other — which is itself worth reading once.
+The median pair overlaps **nothing at all**, and the median pair of equity funds about 5%, so for most portfolios this draws one line saying the funds do not repeat each other — which is itself worth reading once.
 
 A second panel answers the other half, and they are genuinely different questions. Two funds can share no position at all and still be one bet: a Turkish equity fund and a Turkish equity fund are both a bet on Turkish equity whichever companies they picked. Correlating their daily returns — on the days both actually printed, never on a carried-forward price — gives the number that can be acted on.
 
@@ -187,13 +195,13 @@ A second panel answers the other half, and they are genuinely different question
 
 ### Quality scoring
 
-Only **349 of 1,991 funds (17.5%) beat cash** over the past year, after tax. The median equity fund returned 28.2% and the median bond fund 23.6%, against 47.8% for money-market funds. Any ranking that does not put that hurdle front and centre would be flattering nonsense, so the money market is the benchmark everything is measured against.
+Only **201 of 1,891 funds (10.6%) beat cash** over the past year, after tax. The median equity fund returned 5.3% and the median bond fund 21.4%, against 44.6% for money-market funds. Any ranking that does not put that hurdle front and centre would be flattering nonsense, so the money market is the benchmark everything is measured against.
 
 Funds are ranked on **after-tax excess return over cash, per unit of volatility** — one defensible number rather than a blended score with invented weights. Everything else is an explicit flag you can read and disagree with.
 
 Two rules keep the comparison honest, and both started as bugs:
 
-- **The hurdle matches the horizon.** Subtracting an annual cash figure from a three-month fund return is a 37-point error on every row, so `cashReturnFor` returns null rather than substitute the wrong window, and the ranking blanks instead of lying
+- **The hurdle matches the horizon.** Subtracting an annual cash figure from a three-month fund return is a 36-point error on every row, so `cashReturnFor` returns null rather than substitute the wrong window, and the ranking blanks instead of lying
 - **The gap is in percentage points, not per cent.** A fund on 52% against a benchmark on 48% did not beat it "by 4%" — a test asserts the output never contains a percent sign
 
 Peers are derived from **what a fund actually holds**, not TEFAS's umbrella category, which files a gold fund and a leveraged equity fund under the same label.
@@ -202,7 +210,7 @@ Peers are derived from **what a fund actually holds**, not TEFAS's umbrella cate
 
 ### Leverage
 
-**82 of 2,062 funds hold more than they own**, 14 of them past 2× and the largest at 10.6×.
+**11 of 2,014 funds hold more than they own**, the largest at 1.86×.
 
 It reads off TEFAS's own composition. Asset-class weights are published against net asset value and sum to 100, so a fund that borrows reports the borrowing as a **negative class** — almost always cash, where repo sits — and its positive classes then add up to more than 100. Summing the positive side is the gross exposure.
 
@@ -212,12 +220,12 @@ The threshold is 1.05×, not 1.0: weights are published to two decimals and a fu
 
 ### Withholding and fees
 
-Turkish fund gains carry two rates and nothing between them: **17.5%, or nothing at all.** Nothing is inferred about which applies. A *hisse senedi yoğun fon* is a designation the fund holds, and TEFAS states it in the fund's official title — **459 of 2,067 funds** carry it, and gains on one are exempt outright, with no holding period.
+Turkish fund gains carry two rates and nothing between them: **17.5%, or nothing at all.** Nothing is inferred about which applies. A *hisse senedi yoğun fon* is a designation the fund holds, and TEFAS states it in the fund's official title — **469 of 2,016 funds** carry it, and gains on one are exempt outright, with no holding period.
 
 Two earlier attempts were wrong, and instructively so — both tried to re-derive a legal status from data that only describes a portfolio:
 
 1. **Requiring the gain to be held a year.** That is a different exemption entirely
-2. **Deriving the designation from composition.** Wrong twice over: **286 of the 459 designated funds sit under the *Serbest* umbrella**, so a category test drops them; and funds park cash before redemptions, so a weekly allocation snapshot dips below any threshold you pick. It is a noisy observation of a portfolio, not a licence
+2. **Deriving the designation from composition.** Wrong twice over: **263 of the 469 designated funds sit under the *Serbest* umbrella**, so a category test drops them; and funds park cash before redemptions, so a weekly allocation snapshot dips below any threshold you pick. It is a noisy observation of a portfolio, not a licence
 
 Beside it, in lira: what the management fees have already taken. Not a bill — a Turkish fund's expense ratio comes out inside the unit price, so the money has gone — but 2.56% on a fund page reads as nothing and ₺433 against a real holding does not.
 
@@ -227,7 +235,7 @@ Beside it, in lira: what the management fees have already taken. Not a bill — 
 
 A trailing return is one window chosen by the calendar, and it is the easiest number on a fund page to be fooled by: eleven months behind the money market and one enormous fortnight prints the same figure as a fund that was ahead the whole way.
 
-So every fund page also asks the question at every start date. **AFA finished ahead of cash in 4 of 28 six-month windows** — with a positive trailing return. Windows overlap, so nothing is dressed up as a significance test; the denominator is printed beside every percentage.
+So every fund page also asks the question at every start date. **AFA finished ahead of cash in 14 of 46 six-month windows** — with a positive trailing return. Windows overlap, so nothing is dressed up as a significance test; the denominator is printed beside every percentage.
 
 ---
 
@@ -235,7 +243,7 @@ So every fund page also asks the question at every start date. **AFA finished ah
 
 TEFAS publishes a fund's NAV one business day after the market it reflects — so on any given day the benchmark closes are already known and the fund's price is not. **That gap is the prediction, and it needs no live data.**
 
-Each fund's daily returns are regressed (ridge) on BIST 100, gram gold, USD/TRY and the cash index; the betas, R² and residual σ are stored at build time, and the browser applies them to the moves the fund has not yet priced in. Estimates are **withheld below R² 0.5** and the explainability figure is always shown — a BIST-30 index fund fits at R² 0.967 with beta 1.05; a hedge fund fits at 0.08 and gets no estimate rather than a confident-looking guess.
+Each fund's daily returns are regressed (ridge) on BIST 100, gram gold, USD/TRY and the cash index; the betas, R² and residual σ are stored at build time, and the browser applies them to the moves the fund has not yet priced in. Estimates are **withheld below R² 0.5** and the explainability figure is always shown — a BIST-30 index fund fits at R² 0.973 with beta 0.99; a hedge fund fits at 0.07 and gets no estimate rather than a confident-looking guess.
 
 ---
 
@@ -243,7 +251,7 @@ Each fund's daily returns are regressed (ridge) on BIST 100, gram gold, USD/TRY 
 
 ### High-level runtime flow
 
-1. **GitHub Actions** runs three jobs on three cadences, each committing JSON to the repository.
+1. **GitHub Actions** runs three data jobs on three cadences, each committing JSON to the repository. A fourth job is a watchdog: it compares the live site with TEFAS and TradingView, and re-runs whichever job has fallen behind.
 2. `fetch-tefas.mjs` pulls the fund universe, allocations and price history from TEFAS's undocumented JSON API, caching every response by the date range it covers.
 3. `fetch-holdings.mjs` finds the month's **Portföy Dağılım Raporu** filings on KAP, downloads the PDFs, and extracts each fund's individual positions.
 4. `fetch-stocks.mjs`, `fetch-sectors.mjs`, `fetch-benchmarks.mjs` and `fetch-crashes.mjs` add the share index, industry classification, comparison series, and what every fund did through each of BIST's falls.
@@ -262,15 +270,15 @@ sequenceDiagram
     participant GHPages as GitHub Pages
     participant TV as TradingView scanner
 
-    User->>Browser: Open #/fon/TLY
+    User->>Browser: Open #/fon/AFA
     Browser->>GHPages: GET data/funds.json (cached from boot)
-    GHPages-->>Browser: 2,063 funds — the list/search index
-    Browser->>GHPages: GET data/history/TLY.jsonl
-    GHPages-->>Browser: A year of daily NAV, size, investors
+    GHPages-->>Browser: 2,016 funds — the list/search index
+    Browser->>GHPages: GET data/history/AFA.jsonl
+    GHPages-->>Browser: Daily NAV, size, investors
     Browser->>GHPages: GET data/benchmarks.jsonl
     GHPages-->>Browser: BIST 100/30, USD, EUR, gold, money market
     Browser->>Browser: core.js — returns, risk, composition maths
-    Browser->>GHPages: GET data/holdings/TLY.json
+    Browser->>GHPages: GET data/holdings/AFA.json
     GHPages-->>Browser: Individual positions + last month's weights
     Browser->>TV: Scan Borsa Istanbul (one request, whole exchange)
     TV-->>Browser: Prices delayed 15 minutes
@@ -284,7 +292,7 @@ sequenceDiagram
 
 <div class="mermaid">
 flowchart TD
-    A["prices.yml — daily 06:15 UTC"] --> B["fetch-tefas.mjs"]
+    A["prices.yml — three times on weekdays,<br/>twice on Saturdays"] --> B["fetch-tefas.mjs"]
     B --> C["TEFAS JSON API<br/>concurrency 2, adaptive backoff"]
     C --> D["28-day chunks, anchored to a fixed epoch"]
     D --> E["funds.json + history/CODE.jsonl"]
@@ -334,8 +342,8 @@ Deliberately the same shape as [17HatSefer]({{ '/projects/canakkale-hat-sefer/' 
 | `ui.js` | Browser | Routing, rendering, inline-SVG charts |
 | `quotes.js` | Browser | Runtime quotes for every BIST share and the US names funds hold, plus the arithmetic that turns them into a fund's estimated move |
 | `live.js` | Browser | Runtime quotes for the market tape (index, FX, gold), with a fall back to committed closes |
-| `sw.js` | Browser (Service Worker) | Document network-first, everything else same-origin cache-while-revalidate; the two market feeds never touched |
-| `scripts/*.mjs` | GitHub Actions (Node.js) | The five fetch stages and the analytics pass |
+| `sw.js` | Browser (Service Worker) | Document and `data/` network-first; the source files from cache, replaced as one set; the two market feeds never touched |
+| `scripts/*.mjs` | GitHub Actions (Node.js) | The fetch stages and the analytics pass |
 | `scripts/lib/pdf.mjs` | GitHub Actions | PDF text extractor — positioned runs, no dependency |
 | `scripts/lib/portfolio.mjs` | GitHub Actions | Reads a filing into holdings, and reconciles it |
 
@@ -347,7 +355,7 @@ Deliberately the same shape as [17HatSefer]({{ '/projects/canakkale-hat-sefer/' 
 
 **Every response is cached by the date range it covers, and a past range never changes.** The year of history is fetched in fixed windows, so of 106 allocation requests exactly one is new on any given day.
 
-None of which helped, because `.cache/` is git-ignored and nothing restored it between runs. Every night the runner started cold and re-fetched a year to learn one day: 32 minutes for TEFAS and 8 more for the falls. An `actions/cache` step is the whole fix. KAP's PDFs are excluded from it — they are 1.3GB, and the holdings job is built not to want them.
+None of which helped, because `.cache/` is git-ignored and nothing restored it between runs. Every night the runner started cold and re-fetched a year to learn one day: 32 minutes for TEFAS and 8 more for the falls. Restoring the cache before the run and saving it after is the whole fix. KAP's PDFs are excluded from it — they are 1.3GB, and the holdings job is built not to want them.
 
 A related trap: **chunk boundaries are anchored to a fixed epoch**, not to the requested range. Anchoring to "today" gave every chunk a new cache key when the trading date rolled over, so the cron re-fetched all ~200 requests daily instead of one.
 
@@ -357,8 +365,8 @@ A related trap: **chunk boundaries are anchored to a fixed epoch**, not to the r
 
 KAP's *pages* are behind bot protection — a headless browser renders about 1.4KB of chrome and nothing else. Its **JSON tier is not**, which is the same split TEFAS has. Four things about that API are not obvious:
 
-- The disclosure query **caps at 2000 rows and its `page` field does nothing** — the only way past the cap is to narrow the dates, so the filing window is walked day by day
-- Sending the filter fields KAP's own UI sends makes the endpoint answer **HTTP 500**; a bare date range works, so subject filtering happens client-side
+- The disclosure query **caps at 2000 rows and its `page` field does nothing**, so the filing window is walked day by day and `subjectList` asks for this one subject only. That filter takes KAP's own ids; a subject's name matches nothing, quietly
+- The subject covers **weekly reports as well as monthly ones**, and since August 2026 several hundred funds file only the weekly kind. The month-end report wins where there is one
 - The file endpoint returns a **Java-serialised `byte[]`**, not a file — the 0xACED stream magic comes first and `%PDF` starts a few bytes in
 - `attachmentCount` is in the listing, so filings with no PDF are skipped without spending a request
 
@@ -424,7 +432,7 @@ History is **cumulative and append-only**. The fetch window slides forward, but 
 
 The eight asset groups use a **CVD-validated categorical palette in a fixed order**. Eight is a hard cap, not a coincidence — it is how many hues stay distinguishable under colour-vision deficiency. Adjacent-pair separation is ΔE 9.1 (light) and 8.4 (dark) against the site's surfaces.
 
-Two related rules the UI holds to: the teal accent exists precisely because **red and green are reserved for gains and losses**, and every return value pairs its colour with an arrow glyph so colour is never the only carrier of meaning.
+Two related rules the UI holds to: the ink-blue accent exists precisely because **red and green are reserved for gains and losses**, and every return value pairs its colour with an arrow glyph so colour is never the only carrier of meaning.
 
 ---
 
@@ -439,9 +447,9 @@ Two related rules the UI holds to: the teal accent exists precisely because **re
 | Share quotes | [TradingView](https://www.tradingview.com/markets/stocks-turkey/) scanner, delayed 15 minutes |
 | Consumer prices | [World Bank](https://data.worldbank.org/indicator/FP.CPI.TOTL?locations=TR) |
 | Charts | Inline SVG, hand-written — no charting library |
-| Offline | Service worker — document network-first, same-origin cache-while-revalidate |
-| Tests | `node:test`, 342 tests over `core.js`, `analytics.js`, the PDF and portfolio parsers |
-| CI/CD | GitHub Actions — three crons, commits JSON to the repo |
+| Offline | Service worker — document and data network-first, source files from cache |
+| Tests | `node:test`, 576 tests over `core.js`, `analytics.js`, the PDF and portfolio parsers, the quotes, the service worker and the data checks |
+| CI/CD | GitHub Actions — three data jobs that commit JSON to the repo, and a freshness watchdog |
 | Hosting | GitHub Pages |
 | Runtime dependencies | **None** — no frameworks, no bundler, no build step |
 
@@ -450,19 +458,19 @@ Two related rules the UI holds to: the teal accent exists precisely because **re
 ## Running it
 
 ```bash
-npm test              # 342 tests, no dependencies
-npm run build:data    # all five stages in order
+npm test              # 576 tests, no dependencies
+npm run build:data    # every data stage in order
 npm run serve         # http://localhost:8080
 ```
 
-The five data stages must run in order — the falls need the benchmarks, the sectors need the holdings, and analytics needs all of them. A cold `fetch-tefas` takes ~30 minutes; with `.cache/` warm it is seconds. `scripts/fetch-tefas.mjs --quick` fetches one month instead of twelve, which is what you want when working on the UI.
+The data stages must run in order — the falls need the benchmarks, the sectors need the holdings, and analytics needs all of them. A cold `fetch-tefas` takes ~30 minutes; with `.cache/` warm it is seconds. `scripts/fetch-tefas.mjs --quick` fetches one month instead of twelve, which is what you want when working on the UI.
 
 Holdings are refreshed separately, once a month rather than daily, because that is how often the source is published:
 
 ```bash
 npm run fetch:holdings                                     # last month, every fund
 node scripts/fetch-holdings.mjs --month 2026-07 --report   # coverage, writes nothing
-node scripts/fetch-holdings.mjs --codes TLY,HVZ            # a couple of funds
+node scripts/fetch-holdings.mjs --codes AFA,HVZ            # a couple of funds
 ```
 
 The first pass downloads about a thousand PDFs per month and KAP throttles hard — measured at roughly 200 an hour — so expect hours, not minutes. Downloads are cached, so a re-run only fetches what is new, and each fund is written the moment both of its months are read: an interrupted run leaves a consistent partial state rather than nothing. Funds are processed largest first, so the pages most people open have their comparison within the first few minutes rather than the last.
@@ -471,16 +479,16 @@ The first pass downloads about a thousand PDFs per month and KAP throttles hard 
 
 ## Coverage, which is the real limit
 
-Individual holdings cover **881 funds of 2,063**, and that is the ceiling on the look-through, the themes, the dividend figures and the overlap panels alike — every one of them gets better the same way, by reading more filings.
+Individual holdings cover **994 funds of 2,016**, and that is the ceiling on the look-through, the themes, the dividend figures and the overlap panels alike — every one of them gets better the same way, by reading more filings.
 
 | Measure | Coverage |
 |---------|----------|
-| Funds in the universe | 2,063 (plus 648 Borsa İstanbul listings) |
-| Crash protection | 2,008 funds — 99.7% of the industry's money |
-| Readable KAP filing | 881 funds |
-| Theme breakdown | 438 funds |
-| Dividend figure | 508 funds |
-| 3-year / 5-year returns | 1,187 / 622 funds (TEFAS reports null for the rest) |
+| Funds in the universe | 2,016 (plus 648 Borsa İstanbul listings) |
+| Crash protection | 1,974 funds — 99.5% of the industry's money |
+| Readable KAP filing | 994 funds |
+| Theme breakdown | 464 funds |
+| Dividend figure | 542 funds |
+| 3-year / 5-year returns | 1,215 / 671 funds (TEFAS reports null for the rest) |
 
 Where a figure does not exist, the page shows nothing and sorts last rather than at zero — a null is the honest signal that a fund was not there for the window, and `scoreFund` returns null rather than invent an excess.
 
