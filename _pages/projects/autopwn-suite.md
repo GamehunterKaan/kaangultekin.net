@@ -24,6 +24,14 @@ over 1,340 commits since May 2022, and the
 [OpenSSF Best Practices badge](https://www.bestpractices.dev/projects/15518) at
 Gold.
 
+<figure>
+  <video controls playsinline preload="none" width="1920" height="1080" poster="/assets/images/autopwn-suite-film-poster.webp" aria-label="AutoPWN Suite film, 61 seconds, with music and no speech: one command raises 256 addresses as a city, eight hosts answer, one runs Apache httpd 2.4.49 with 87 possible vulnerabilities, the dashboard follows the scan, and a 9.8 critical flaw turns into the project's own 9.8 OpenSSF Scorecard">
+    <source src="/assets/videos/autopwn-suite-film.mp4" type="video/mp4">
+    <a href="/assets/videos/autopwn-suite-film.mp4">Watch the AutoPWN Suite film</a>
+  </video>
+  <figcaption>From one command to a 9.8 (61 seconds, with sound). The dashboard, the CVEs and the score are real; the network and the shop are samples, and the 3D views were made for the film.</figcaption>
+</figure>
+
 ## Why it exists
 
 Nearly every CTF box and every internal pentest opens the same way. You run
